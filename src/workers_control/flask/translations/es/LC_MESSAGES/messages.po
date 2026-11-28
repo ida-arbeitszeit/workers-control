@@ -273,6 +273,8 @@ msgid ""
 "Android (e.g. Chrome, Firefox, Brave): Open the browser menu and choose "
 "\"Install app\" or \"Add to Home screen\"."
 msgstr ""
+"Android (p. ej., Chrome, Firefox, Brave): abre el menú del navegador y "
+"elige \"Instalar aplicación\" o \"Añadir a pantalla de inicio\"."
 
 #: src/workers_control/web/www/presenters/transfers.py
 msgid "Anonymous worker"
@@ -292,7 +294,7 @@ msgstr "Duración media del plan"
 
 #: src/workers_control/flask/templates/macros/navigation.html
 msgid "Back"
-msgstr ""
+msgstr "Atrás"
 
 #: src/workers_control/flask/templates/user/statistics.html
 msgid "Balance for Public Sector Fund (PSF)"
@@ -557,6 +559,8 @@ msgstr "Compensación por planificación subproductiva"
 #: src/workers_control/flask/templates/auth/help.html
 msgid "Computer (Chrome, Edge, Brave): Click the install icon in the address bar."
 msgstr ""
+"Ordenador (Chrome, Edge, Brave): haz clic en el icono de instalación de la "
+"barra de direcciones."
 
 #: src/workers_control/flask/templates/user/show_payout_factor_details.html
 msgid ""
@@ -1109,7 +1113,7 @@ msgstr "Incluir planes expirados"
 #: src/workers_control/flask/templates/company/show_inbound_collaboration_request.html
 #: src/workers_control/web/www/presenters/show_inbound_collaboration_request_presenter.py
 msgid "Incoming collaboration request"
-msgstr ""
+msgstr "Solicitud de colaboración entrante"
 
 #: src/workers_control/flask/templates/company/my_collaborations.html
 msgid "Incoming collaboration request (by others)"
@@ -1126,7 +1130,7 @@ msgstr "Precio individual"
 
 #: src/workers_control/flask/templates/auth/help.html
 msgid "Install the app"
-msgstr ""
+msgstr "Instalar la aplicación"
 
 #: src/workers_control/web/www/presenters/create_collaboration_presenter.py
 msgid "Internal error: Coordinator not found."
@@ -1254,7 +1258,7 @@ msgstr "Iniciar sesión como miembro"
 
 #: src/workers_control/flask/templates/auth/help.html
 msgid "Mac (Safari): In the File menu, choose \"Add to Dock\"."
-msgstr ""
+msgstr "Mac (Safari): en el menú \"Archivo\", elige \"Añadir al Dock\"."
 
 #: src/workers_control/flask/templates/auth/start.html
 #: src/workers_control/web/www/presenters/list_transfers_presenter.py
@@ -2521,6 +2525,9 @@ msgid ""
 "Tick \"Remember login?\" when you log in. Otherwise the installed app may "
 "ask you to log in again each time you open it."
 msgstr ""
+"Marca \"¿Recordar inicio de sesión?\" al iniciar sesión. De lo contrario, "
+"es posible que la aplicación instalada te pida iniciar sesión cada vez que "
+"la abras."
 
 #: src/workers_control/flask/templates/user/collab_summary.html
 msgid "Transfer coordination"
@@ -2732,6 +2739,8 @@ msgid ""
 "You can install this application on your smartphone or computer. It then "
 "opens in its own window like an app, without an address bar."
 msgstr ""
+"Puedes instalar esta aplicación en tu móvil u ordenador. Luego se abre en "
+"su propia ventana como una app, sin barra de direcciones."
 
 #: src/workers_control/flask/templates/company/register_hours_worked.html
 msgid "You can register workers here"
@@ -2935,6 +2944,8 @@ msgid ""
 "iPhone and iPad (Safari): Tap the Share button and choose \"Add to Home "
 "Screen\"."
 msgstr ""
+"iPhone y iPad (Safari): toca el botón Compartir y elige \"Añadir a pantalla"
+" de inicio\"."
 
 #~ msgid "Your workplace"
 #~ msgstr "Tu lugar de trabajo"

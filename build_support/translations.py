@@ -56,7 +56,14 @@ def extract_messages(arguments: object = None) -> None:
         "src/workers_control/flask",
         "src/workers_control/web",
     ]
-    command = ["python", "-m", "babel.messages.frontend", "extract"]
+    command = [
+        "python",
+        "-m",
+        "babel.messages.frontend",
+        "extract",
+        "--add-location=file",
+        "--sort-output",
+    ]
     for keyword in keywords:
         command.append("--keyword")
         command.append(keyword)

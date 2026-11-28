@@ -151,18 +151,6 @@ class InboundTest(BaseTestCase):
             self.view_model.list_of_inbound_collab_requests.rows[0].planner_name,
         )
 
-    def test_inbound_collab_id_is_presented_correctly(self) -> None:
-        self.assertEqual(
-            self.view_model.list_of_inbound_collab_requests.rows[0].collab_id,
-            str(self.COLLAB_ID),
-        )
-
-    def test_inbound_plan_id_is_presented_correctly(self) -> None:
-        self.assertEqual(
-            self.view_model.list_of_inbound_collab_requests.rows[0].plan_id,
-            str(self.PLAN_ID),
-        )
-
     def test_inbound_plan_url_is_presented_correctly(self) -> None:
         self.assertEqual(
             self.view_model.list_of_inbound_collab_requests.rows[0].plan_url,
@@ -173,6 +161,15 @@ class InboundTest(BaseTestCase):
         self.assertEqual(
             self.view_model.list_of_inbound_collab_requests.rows[0].planner_url,
             self.url_index.get_company_summary_url(company_id=self.PLANNER_ID),
+        )
+
+    def test_that_show_inbound_collaboration_request_url_is_presented_correctly(
+        self,
+    ) -> None:
+        assert self.view_model.list_of_inbound_collab_requests.rows[
+            0
+        ].show_inbound_collaboration_request_url == self.url_index.get_show_inbound_collaboration_request_url(
+            collaboration_id=self.COLLAB_ID, plan_id=self.PLAN_ID
         )
 
 

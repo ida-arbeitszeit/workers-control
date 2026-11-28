@@ -63,6 +63,9 @@ from workers_control.flask.views.revoke_plan_filing_view import RevokePlanFiling
 from workers_control.flask.views.show_coordination_transfer_request_view import (
     ShowCoordinationTransferRequestView,
 )
+from workers_control.flask.views.show_inbound_collaboration_request_view import (
+    ShowInboundCollaborationRequestView,
+)
 from workers_control.flask.views.show_my_collaborations_view import (
     ShowMyCollaborationsView,
 )
@@ -174,6 +177,11 @@ class request_collaboration(RequestCollaborationView): ...
 @CompanyRoute("/my_collaborations", methods=["GET"])
 @as_flask_view()
 class my_collaborations(ShowMyCollaborationsView): ...
+
+
+@CompanyRoute("/show_inbound_collaboration_request", methods=["GET"])
+@as_flask_view()
+class show_inbound_collaboration_request(ShowInboundCollaborationRequestView): ...
 
 
 @CompanyRoute("/accept_collaboration_request", methods=["POST"])

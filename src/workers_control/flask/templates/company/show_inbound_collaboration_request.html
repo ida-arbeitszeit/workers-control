@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from 'macros/navbar.html' import navbar %}
+
+{% block navbar_start %}
+{{ navbar(view_model.navbar_items) }}
+{% endblock %}
+
+{% block content %}
+    <section class="section has-text-centered">
+        <h1 class="title">{{ gettext("Incoming collaboration request") }}</h1>
+        <br>
+        <div class="table-container">
+            <table class="table has-text-left mx-auto">
+                <tbody>
+                    <tr>
+                        <td class="has-text-left has-text-weight-semibold">{{ gettext("Plan") }}</td>
+                        <td class="has-text-left">
+                            <a href="{{ view_model.plan_details_url }}">{{ view_model.plan_product_name }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="has-text-left has-text-weight-semibold">{{ gettext("Collaboration") }}</td>
+                        <td class="has-text-left">
+                            <a href="{{ view_model.collaboration_summary_url }}">{{ view_model.collaboration_name }}</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="buttons is-centered">
+            <form action="{{ view_model.accept_collaboration_request_url }}" method="post">
+                <input type="hidden" name="plan_id" value="{{ view_model.plan_id }}">
+                <input type="hidden" name="collaboration_id" value="{{ view_model.collaboration_id }}">
+                <button class="button is-primary" type="submit">
+                    <span class="icon">{{ "check"|icon }}</span>
+                    <span>{{ gettext("Accept") }}</span>
+                </button>
+            </form>
+            <form action="{{ view_model.deny_collaboration_request_url }}" method="post">
+                <input type="hidden" name="plan_id" value="{{ view_model.plan_id }}">
+                <input type="hidden" name="collaboration_id" value="{{ view_model.collaboration_id }}">
+                <button class="button is-danger" type="submit">
+                    <span class="icon">{{ "times"|icon }}</span>
+                    <span>{{ gettext("Decline") }}</span>
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

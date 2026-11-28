@@ -88,33 +88,18 @@
                 </div>
             </div>
             <div class="media-right">
-              <form action="/company/accept_collaboration_request" method="post">
-                <input type="hidden" name="plan_id" value="{{ req.plan_id }}">
-                <input type="hidden" name="collaboration_id" value="{{ req.collab_id }}">
-                <button class="button large-button is-primary"
-                        type="submit"
-                        title="{{ gettext('Accept') }}">
-                        {{ "check"|icon }}
-                </button>
-              </form>
-              <form action="/company/deny_collaboration_request" method="post">
-                <input type="hidden" name="plan_id" value="{{ req.plan_id }}">
-                <input type="hidden" name="collaboration_id" value="{{ req.collab_id }}">
-                <button class="button large-button is-danger"
-                        type="submit"
-                        title="{{ gettext('Decline') }}">
-                        {{ "times"|icon }}
-                </button>
-              </form>                
+              <a href="{{ req.show_inbound_collaboration_request_url }}" class="button large-button is-primary" title="{{ gettext('Review') }}">
+                {{ "review"|icon }}
+              </a>
             </div>
         </article>  
     
     {% endfor %}
-    </div>
     
     {% else %}
     <p class="has-text-centered">{{ gettext("You don't have open requests") }}</p>
     {% endif %}
+    </div>
 
 </div>
 <div class="section has-text-centered">

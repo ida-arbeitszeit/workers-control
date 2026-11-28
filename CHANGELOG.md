@@ -7,21 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
 ### Added
 
-- The app can be installed on smartphones and computers. The help page explains how. (#1597)
-- The hosting documentation now recommends that the reverse proxy compresses pages, stylesheets and scripts.
-- A copy-to-clipboard-button for the account ID on the user account page.
-- In the installed app, the plan details, company summary and collaboration summary pages show a back button when there is a previous page to go back to.
+- The app can be installed on smartphones and computers. The help page explains how.
+  Browsers offer the installation only when the app is served over HTTPS. (#1597)
+- The hosting documentation now recommends that the reverse proxy compresses pages, stylesheets and scripts. (#1598)
+- A copy-to-clipboard-button for the account ID on the user account page. (#1600)
+- In the installed app, the plan details, company summary and collaboration summary pages show a back button when there is a previous page to go back to. (#1603)
 
 ### Changed
 
-- Companies now accept or decline incoming collaboration requests on a separate page that shows the plan and the collaboration.
-- Translation files now name only the source file of each text, not the line number, and list texts in alphabetical order. Changes to translations are now easier to review.
+- Logged in users are now redirected to their dashboard instead of the default landing page. (#1596)
+- Companies now accept or decline incoming collaboration requests on a separate page that shows the plan and the collaboration. (#1602)
+- Translation files now name only the source file of each text, not the line number, and list texts in alphabetical order. Changes to translations are now easier to review. (#1604)
+- Update dependencies. (#1605)
 
 ### Removed
 
-- The "My plans" page of companies no longer shows prices and costs.
+- The "My plans" page of companies no longer shows prices and costs. (#1599)
 
 ## [0.2.11] - 2026-11-19
 
@@ -30,7 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The navigation bar is now a compact header that needs no burger menu on mobile devices. Navigation items are now icon buttons. (#1572)
 - Improve breadcrumbs for collaboration pages, plan details page, company summary page and company account page. (#1587)
 - Update dependencies. (#1593)
-- Logged in users are now redirected to their dashboard instead of the default landing page.
 
 ### Removed
 

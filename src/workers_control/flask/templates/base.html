@@ -44,7 +44,8 @@
   {% call navigation(
         home_url=home_url,
         home_label=home_label,
-        account_url=account_url) %}
+        account_url=account_url,
+        show_back_button=show_back_button|default(false)) %}
   {% block navbar_start %}
   {% endblock navbar_start %}
   {% endcall %}

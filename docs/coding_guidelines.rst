@@ -612,6 +612,10 @@ The template renders it with the ``navbar`` macro::
   {{ navbar(view_model.navbar_items) }}
   {% endblock %}
 
+Pages that are linked from many places can also show a back button in the
+installed app. Turn it on with ``{% set show_back_button = true %}`` right
+after ``{% extends "base.html" %}``.
+
 
 Date and Time
 -------------

@@ -1,9 +1,15 @@
 {% from 'macros/language_selection.html' import language_selection with context %}
 
-{% macro navigation(home_url, home_label, account_url=none) %}
+{% macro navigation(home_url, home_label, account_url=none, show_back_button=false) %}
 {% set breadcrumb_items = caller() %}
 
 <header class="site-header">
+  {% if show_back_button %}
+  <button type="button" class="button is-white is-hidden" data-type="back-button"
+    aria-label="{{ gettext('Back') }}" title="{{ gettext('Back') }}">
+    <span class="icon">{{ "arrow-left"|icon }}</span>
+  </button>
+  {% endif %}
   <a href="{{ home_url }}" class="site-header-home" aria-label="{{ home_label }}" title="{{ home_label }}">
     <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="40" height="40">
   </a>

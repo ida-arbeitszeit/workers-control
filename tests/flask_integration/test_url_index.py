@@ -179,6 +179,25 @@ class GeneralUrlIndexTests(ViewTestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
 
+    def test_show_inbound_collaboration_request_leads_to_functional_url(self) -> None:
+        self.login_company()
+        plan_id = self.plan_generator.create_plan()
+        collaboration_id = self.collaboration_generator.create_collaboration()
+        url = self.url_index.get_show_inbound_collaboration_request_url(
+            collaboration_id=collaboration_id, plan_id=plan_id
+        )
+        assert self.client.get(url).status_code == 200
+
+    def test_accept_collaboration_url_rejects_get_method(self) -> None:
+        self.login_company()
+        url = self.url_index.get_accept_collaboration_request_url()
+        assert self.client.get(url).status_code == 405
+
+    def test_deny_collaboration_url_rejects_get_method(self) -> None:
+        self.login_company()
+        url = self.url_index.get_deny_collaboration_request_url()
+        assert self.client.get(url).status_code == 405
+
     def test_company_summary_url_for_existing_company_leads_to_functional_url_for_company(
         self,
     ) -> None:

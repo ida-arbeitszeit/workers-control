@@ -49,6 +49,21 @@ class GeneralUrlIndex:
             "main_user.list_coordinators_of_collaboration", collab_id=collaboration_id
         )
 
+    def get_show_inbound_collaboration_request_url(
+        self, *, collaboration_id: UUID, plan_id: UUID
+    ) -> str:
+        return url_for(
+            "main_company.show_inbound_collaboration_request",
+            collaboration_id=collaboration_id,
+            plan_id=plan_id,
+        )
+
+    def get_deny_collaboration_request_url(self) -> str:
+        return url_for("main_company.deny_collaboration_request")
+
+    def get_accept_collaboration_request_url(self) -> str:
+        return url_for("main_company.accept_collaboration_request")
+
     def get_company_summary_url(self, company_id: UUID) -> str:
         return url_for("main_user.company_summary", company_id=company_id)
 

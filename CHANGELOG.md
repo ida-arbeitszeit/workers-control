@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Companies now accept or decline incoming collaboration requests on a separate page that shows the plan and the collaboration.
+- Translation files now name only the source file of each text, not the line number, and list texts in alphabetical order. Changes to translations are now easier to review.
 
 ### Removed
 

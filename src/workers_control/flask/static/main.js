@@ -26,6 +26,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+  const $backButton = document.querySelector('[data-type="back-button"]');
+  const isInstalledApp = window.matchMedia('(display-mode: standalone)').matches;
+  if ($backButton && isInstalledApp && window.navigation && window.navigation.canGoBack) {
+    $backButton.classList.remove('is-hidden');
+    $backButton.addEventListener('click', () => history.back());
+  }
+});
+
 // close notification box
 document.addEventListener('DOMContentLoaded', () => {
   (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {

@@ -2,7 +2,7 @@
   description = "Workers control - a web app for labour time accounting.";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixos-26-05.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixos-26-11.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -11,7 +11,7 @@
       self,
       nixpkgs,
       flake-utils,
-      nixos-26-05,
+      nixos-26-11,
     }:
     let
       supportedSystems = [
@@ -27,7 +27,7 @@
             inherit system;
             overlays = [ self.overlays.default ];
           };
-          pkgs-26-05 = import nixos-26-05 {
+          pkgs-26-11 = import nixos-26-11 {
             inherit system;
             overlays = [ self.overlays.default ];
           };
@@ -35,7 +35,7 @@
         {
           devShells = rec {
             default = nixos-unstable;
-            nixos-stable = pkgs-26-05.callPackage dev/nix/devShell.nix { includeGlibcLocales = !isMacOs; };
+            nixos-stable = pkgs-26-11.callPackage dev/nix/devShell.nix { includeGlibcLocales = !isMacOs; };
             nixos-unstable = pkgs.callPackage dev/nix/devShell.nix {
               includeGlibcLocales = !isMacOs;
             };
@@ -61,9 +61,9 @@
             woco-python3-nixpkgs-unstable = pkgs.python3.pkgs.workers-control;
             woco-python313-nixpkgs-unstable = pkgs.python313.pkgs.workers-control;
             woco-python314-nixpkgs-unstable = pkgs.python314.pkgs.workers-control;
-            woco-python3-nixpkgs-stable = pkgs-26-05.python3.pkgs.workers-control;
-            woco-python313-nixpkgs-stable = pkgs-26-05.python313.pkgs.workers-control;
-            woco-python314-nixpkgs-stable = pkgs-26-05.python314.pkgs.workers-control;
+            woco-python3-nixpkgs-stable = pkgs-26-11.python3.pkgs.workers-control;
+            woco-python313-nixpkgs-stable = pkgs-26-11.python313.pkgs.workers-control;
+            woco-python314-nixpkgs-stable = pkgs-26-11.python314.pkgs.workers-control;
           };
         }
       );

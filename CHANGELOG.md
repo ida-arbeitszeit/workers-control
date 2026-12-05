@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

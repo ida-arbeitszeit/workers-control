@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from 'macros/navbar.html' import navbar %}
+
+{% block navbar_start %}
+{{ navbar(navbar_items) }}
+{% endblock %}
+
+{% block content %}
+<div class="section has-text-centered">
+  <h1 class="title">{{ gettext("Delete account") }}</h1>
+  <p>
+    {{ gettext("Deleting your account is not implemented yet, we are working on it. However, you can already change your name and email address.") }}
+  </p>
+</div>
+{% endblock %}

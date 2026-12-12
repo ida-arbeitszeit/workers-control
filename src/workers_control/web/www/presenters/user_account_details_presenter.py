@@ -13,6 +13,7 @@ class ViewModel:
     current_user_time: str
     request_email_address_change_url: str
     change_user_name_url: str
+    delete_account_url: str
 
 
 @dataclass
@@ -31,4 +32,5 @@ class UserAccountDetailsPresenter:
             ),
             request_email_address_change_url=self.url_index.get_request_change_email_url(),
             change_user_name_url=self.url_index.get_change_user_name_url(),
+            delete_account_url=self.url_index.get_delete_account_url(),
         )

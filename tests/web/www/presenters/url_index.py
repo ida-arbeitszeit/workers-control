@@ -92,6 +92,7 @@ class UrlIndexTestImpl:
     get_renew_plan_url = UrlIndexMethod()
     get_request_change_email_url = UrlIndexMethod()
     get_change_user_name_url = UrlIndexMethod()
+    get_delete_account_url = UrlIndexMethod()
     get_request_collab_url = UrlIndexMethod()
     get_request_coordination_transfer_url = UrlIndexMethod()
     get_revoke_plan_filing_url = UrlIndexMethod()

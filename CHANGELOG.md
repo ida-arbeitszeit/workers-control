@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A "Delete account" button on the user account page. It leads to a page explaining that deleting accounts is not possible yet, but that name and email address can already be changed.
+
 ### Changed
 
 - The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages.

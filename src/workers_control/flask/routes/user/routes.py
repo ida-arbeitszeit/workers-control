@@ -54,6 +54,9 @@ from workers_control.flask.views.show_r_account_details_view import (
 from workers_control.web.www.controllers.user_account_details_controller import (
     UserAccountDetailsController,
 )
+from workers_control.web.www.presenters.delete_account_presenter import (
+    DeleteAccountPresenter,
+)
 from workers_control.web.www.presenters.get_company_summary_presenter import (
     GetCompanySummarySuccessPresenter,
 )
@@ -74,6 +77,13 @@ def account_details(
     uc_response = interactor.get_user_account_details(uc_request)
     view_model = presenter.render_user_account_details(uc_response)
     return render_template("user/account_details.html", view_model=view_model)
+
+
+@AuthenticatedUserRoute("/delete-account")
+def delete_account(presenter: DeleteAccountPresenter) -> Response:
+    return render_template(
+        "user/delete_account.html", navbar_items=presenter.create_navbar_items()
+    )
 
 
 @AuthenticatedUserRoute("/company_summary/<uuid:company_id>")

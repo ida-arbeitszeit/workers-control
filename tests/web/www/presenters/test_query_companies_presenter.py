@@ -3,6 +3,7 @@ from uuid import uuid4
 from parameterized import parameterized
 
 from tests.base_test_case import BaseTestCase
+from tests.datetime_service import datetime_utc
 from tests.web.www.presenters.data_generators import QueriedCompanyGenerator
 from workers_control.web.pagination import DEFAULT_PAGE_SIZE, PAGE_PARAMETER_NAME
 from workers_control.web.www.presenters.query_companies_presenter import (
@@ -59,6 +60,14 @@ class QueryCompaniesPresenterTests(BaseTestCase):
         view_model = self.presenter.present(response)
         name = view_model.results.rows[0].company_name
         self.assertEqual(name, expected_name)
+
+    def test_registration_date_is_formatted_as_day_month_year(self) -> None:
+        company = self.queried_company_generator.get_company(
+            registered_on=datetime_utc(2022, 1, 2)
+        )
+        response = self.queried_company_generator.get_response([company])
+        view_model = self.presenter.present(response)
+        self.assertEqual(view_model.results.rows[0].registered_on, "02.01.2022")
 
 
 class PaginationTests(BaseTestCase):

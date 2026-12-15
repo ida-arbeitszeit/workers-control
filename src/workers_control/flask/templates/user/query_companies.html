@@ -52,7 +52,7 @@
                                 <a href="{{ column.company_summary_url }}">{{ column.company_name }}</a>
                             </strong>
                             <br>
-                            <small>{{ column.company_email }}</small>
+                            <small class="icon-text" title="{{ gettext('Registered since') }}"><span class="icon">{{ "calendar"|icon }}</span><span>{{ column.registered_on }}</span></small>
                         </p>
                     </div>
                 </div>

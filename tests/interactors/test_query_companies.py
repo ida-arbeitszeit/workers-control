@@ -1,6 +1,7 @@
 from typing import Optional
 
 from tests.base_test_case import BaseTestCase
+from tests.datetime_service import datetime_utc
 from workers_control.core.interactors.query_companies import (
     CompanyFilter,
     CompanyQueryResponse,
@@ -111,6 +112,14 @@ class TestQueryCompanies(BaseTestCase):
             make_request("Company", CompanyFilter.by_email)
         )
         assert self.company_in_results(expected_company, response)
+
+    def test_that_registration_date_of_company_is_returned(self) -> None:
+        expected_registration_date = datetime_utc(2022, 1, 25)
+        self.datetime_service.freeze_time(expected_registration_date)
+        self.company_generator.create_company()
+        self.datetime_service.freeze_time(datetime_utc(2022, 1, 26))
+        response = self.interactor.execute(make_request())
+        assert response.results[0].registered_on == expected_registration_date
 
 
 class TestPagination(BaseTestCase):

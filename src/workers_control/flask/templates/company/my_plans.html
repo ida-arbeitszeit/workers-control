@@ -29,8 +29,8 @@
                 <a href="{{ plan.plan_details_url }}">{{ plan.prd_name }}</a>
               </strong>
               <br>
-              <small title="{{ gettext('Activation date') }}">{{ "calendar"|icon }}&nbsp;{{ plan.approval_date }}</small>
-              <small title="{{ gettext('Expiration date') }}">{{ "hourglass"|icon }}&nbsp;{{ plan.expiration_relative }}</small>
+              <small class="icon-text" title="{{ gettext('Activation date') }}"><span class="icon">{{ "calendar"|icon }}</span><span>{{ plan.approval_date }}</span></small>
+              <small class="icon-text" title="{{ gettext('Expiration date') }}"><span class="icon">{{ "hourglass"|icon }}</span><span>{{ plan.expiration_relative }}</span></small>
             </p>
           </div>
           <div>
@@ -66,8 +66,8 @@
                 <a href="{{ plan.plan_details_url }}">{{ plan.prd_name }}</a>
               </strong>
               <br>
-              <small title="{{ gettext('Creation date') }}">{{ "calendar"|icon }}&nbsp;{{ plan.plan_creation_date }}</small>
-              <small title="{{ gettext('Rejection date') }}">{{ "times"|icon }}&nbsp;{{ plan.rejection_date }}</small>
+              <small class="icon-text" title="{{ gettext('Creation date') }}"><span class="icon">{{ "calendar"|icon }}</span><span>{{ plan.plan_creation_date }}</span></small>
+              <small class="icon-text" title="{{ gettext('Rejection date') }}"><span class="icon">{{ "times"|icon }}</span><span>{{ plan.rejection_date }}</span></small>
             </p>
           </div>
           <div>
@@ -137,7 +137,7 @@
                 <a href="{{ draft.draft_details_url }}">{{ draft.product_name }}</a>
               </strong>
               <br>
-              <small title="{{ gettext('Creation date') }}">{{ "calendar"|icon }}&nbsp;{{ draft.draft_creation_date }}</small>
+              <small class="icon-text" title="{{ gettext('Creation date') }}"><span class="icon">{{ "calendar"|icon }}</span><span>{{ draft.draft_creation_date }}</span></small>
             </p>
           </div>
         </div>
@@ -185,7 +185,7 @@
                 <a href="{{ plan.plan_details_url }}">{{ plan.prd_name }}</a>
               </strong>
               <br>
-              <small title="{{ gettext('Creation date') }}">{{ "calendar"|icon }}&nbsp;{{ plan.plan_creation_date }}</small>
+              <small class="icon-text" title="{{ gettext('Creation date') }}"><span class="icon">{{ "calendar"|icon }}</span><span>{{ plan.plan_creation_date }}</span></small>
             </p>
           </div>
         </div>

@@ -5,7 +5,6 @@ from wtforms import (
     Field,
     Form,
     PasswordField,
-    RadioField,
     SelectField,
     StringField,
     TextAreaField,
@@ -39,56 +38,6 @@ error_msgs = {
     "uuid": trans.lazy_gettext("Invalid ID."),
     "num_range_min_0": trans.lazy_gettext("Number must be at least 0."),
 }
-
-
-class OfferSearchForm(Form):
-    choices = [
-        ("offer_id", trans.lazy_gettext("Offer ID")),
-        ("offer_name", trans.lazy_gettext("Offer name")),
-    ]
-    select = SelectField(
-        trans.lazy_gettext("Search offers"),
-        choices=choices,
-        validators=[validators.DataRequired()],
-        default="offer_name",
-    )
-    search = StringField(
-        trans.lazy_gettext("Search term"),
-        default="",
-    )
-
-    choices_radio = [
-        ("activation", trans.lazy_gettext("Newest")),
-        ("provider_name", trans.lazy_gettext("Provider name")),
-    ]
-    radio = RadioField(
-        choices=choices_radio,
-        default="activation",
-    )
-
-    include_expired_plans = BooleanField(
-        trans.lazy_gettext("Include expired plans"),
-    )
-
-    include_basic_services = BooleanField(
-        trans.lazy_gettext("Include basic services"),
-        default=True,
-    )
-
-    def get_query_string(self) -> str:
-        return self.data["search"]
-
-    def get_category_string(self) -> str:
-        return self.data["select"]
-
-    def get_radio_string(self) -> str:
-        return self.data["radio"]
-
-    def get_include_expired_plans(self) -> bool:
-        return self.data["include_expired_plans"]
-
-    def get_include_basic_services(self) -> bool:
-        return self.data["include_basic_services"]
 
 
 class RegisterAccountantForm(Form):

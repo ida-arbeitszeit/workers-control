@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages.
 
+### Fixed
+
+- On the offers page, the second and later pages no longer leave out basic services when no search was submitted. Before, these pages could be empty.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

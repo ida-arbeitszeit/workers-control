@@ -17,29 +17,39 @@
                 <div class="field">
                     <div class="control">
                         <div class="select is-large is-fullwidth">
-                            {{ form.select }}
+                            <select id="select" name="select">
+                                <option value="offer_id" {% if form.select_value == "offer_id" %}selected{% endif %}>{{ gettext("Offer ID") }}</option>
+                                <option value="offer_name" {% if form.select_value == "offer_name" %}selected{% endif %}>{{ gettext("Offer name") }}</option>
+                            </select>
                         </div>
                     </div>
                     <p class="help">{{ gettext("Search by offer ID or offer name") }}</p>
                 </div>
                 <div class="field">
                     <div class="control">
-                        {{ form.search(class_="input is-large") }}
+                        <input class="input is-large" id="search" name="search" type="text" value="{{ form.search_value }}">
                     </div>
                 </div>
                 <div class="field">
                     <label class="label">{{ gettext("Sort by") }}</label>
                     <div class="control">
-                        {% for subfield in form.radio %}
-                        <span>{{ subfield }} {{ subfield.label }}</span>
-                        {% endfor %}
+                        <span>
+                            <input id="radio-activation" name="radio" type="radio" value="activation" {% if form.radio_value == "activation" %}checked{% endif %}>
+                            <label for="radio-activation">{{ gettext("Newest") }}</label>
+                        </span>
+                        <span>
+                            <input id="radio-provider-name" name="radio" type="radio" value="provider_name" {% if form.radio_value == "provider_name" %}checked{% endif %}>
+                            <label for="radio-provider-name">{{ gettext("Provider name") }}</label>
+                        </span>
                     </div>
                 </div>
                 <div class="field">
-                    {{ form.include_expired_plans }} {{ form.include_expired_plans.label }}
+                    <input id="include_expired_plans" name="include_expired_plans" type="checkbox" value="y" {% if form.include_expired_plans_value %}checked{% endif %}>
+                    <label for="include_expired_plans">{{ gettext("Include expired plans") }}</label>
                 </div>
                 <div class="field">
-                    {{ form.include_basic_services }} {{ form.include_basic_services.label }}
+                    <input id="include_basic_services" name="include_basic_services" type="checkbox" value="y" {% if form.include_basic_services_value %}checked{% endif %}>
+                    <label for="include_basic_services">{{ gettext("Include basic services") }}</label>
                 </div>
                 <input type="hidden" name="page" value="1">
                 <button class="button is-block is-primary is-large is-fullwidth">

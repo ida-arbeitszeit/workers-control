@@ -23,10 +23,6 @@ class QueryOffersPresenterTests(BaseTestCase):
         presentation = self.presenter.present(response)
         self.assertFalse(presentation.show_results)
 
-    def test_empty_view_model_does_not_show_results(self) -> None:
-        presentation = self.presenter.get_empty_view_model()
-        self.assertFalse(presentation.show_results)
-
     def test_non_empty_interactor_response_leads_to_showing_results(self) -> None:
         response = self.queried_offer_generator.get_response(
             [self.queried_offer_generator.get_plan()]

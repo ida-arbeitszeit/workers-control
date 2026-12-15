@@ -71,14 +71,6 @@ class QueryOffersPresenter:
             pagination=self._create_pagination(response),
         )
 
-    def get_empty_view_model(self) -> QueryOffersViewModel:
-        return QueryOffersViewModel(
-            total_results=0,
-            results=ResultsTable(rows=[]),
-            show_results=False,
-            pagination=Pagination(is_visible=False, pages=[]),
-        )
-
     def _build_row(
         self,
         result: QueriedOffer,

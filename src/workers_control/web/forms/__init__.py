@@ -136,3 +136,12 @@ class RequestCollaborationForm:
     plan_id_errors: list[str] = field(default_factory=list)
     collaboration_id_errors: list[str] = field(default_factory=list)
     general_errors: list[str] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class QueryOffersForm:
+    search_value: str
+    select_value: str
+    radio_value: str
+    include_expired_plans_value: bool
+    include_basic_services_value: bool

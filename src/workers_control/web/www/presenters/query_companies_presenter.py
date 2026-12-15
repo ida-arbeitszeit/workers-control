@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import List
 
 from workers_control.core.interactors.query_companies import CompanyQueryResponse
+from workers_control.web.formatters.datetime_formatter import DatetimeFormatter
 from workers_control.web.notification import Notifier
 from workers_control.web.pagination import Pagination, Paginator
 from workers_control.web.request import Request
@@ -14,7 +15,7 @@ from workers_control.web.www.navbar import NavbarItem
 class ResultTableRow:
     company_id: str
     company_name: str
-    company_email: str
+    registered_on: str
     company_summary_url: str
 
 
@@ -36,6 +37,7 @@ class QueryCompaniesPresenter:
     url_index: UrlIndex
     translator: Translator
     request: Request
+    datetime_formatter: DatetimeFormatter
 
     def create_navbar_items(self) -> list[NavbarItem]:
         return [NavbarItem(text=self.translator.gettext("All companies"), url=None)]
@@ -50,7 +52,9 @@ class QueryCompaniesPresenter:
                     ResultTableRow(
                         company_id=str(result.company_id),
                         company_name=result.company_name,
-                        company_email=result.company_email,
+                        registered_on=self.datetime_formatter.format_datetime(
+                            result.registered_on, fmt="%d.%m.%Y"
+                        ),
                         company_summary_url=self.url_index.get_company_summary_url(
                             company_id=result.company_id,
                         ),

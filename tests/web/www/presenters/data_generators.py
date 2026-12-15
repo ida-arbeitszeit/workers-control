@@ -106,11 +106,17 @@ class QueriedOfferGenerator:
 
 
 class QueriedCompanyGenerator:
-    def get_company(self, name: Optional[str] = None) -> QueriedCompany:
+    def get_company(
+        self,
+        name: Optional[str] = None,
+        registered_on: Optional[datetime] = None,
+    ) -> QueriedCompany:
         if name is None:
             name = "Some Company Name"
+        if registered_on is None:
+            registered_on = datetime_utc(2022, 1, 2)
         return QueriedCompany(
-            company_id=uuid4(), company_email="some.mail@cp.org", company_name=name
+            company_id=uuid4(), company_name=name, registered_on=registered_on
         )
 
     def get_response(

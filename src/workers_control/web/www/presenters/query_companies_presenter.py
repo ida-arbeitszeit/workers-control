@@ -65,13 +65,6 @@ class QueryCompaniesPresenter:
             pagination=self._create_pagination(response),
         )
 
-    def get_empty_view_model(self) -> QueryCompaniesViewModel:
-        return QueryCompaniesViewModel(
-            results=ResultsTable(rows=[]),
-            show_results=False,
-            pagination=Pagination(is_visible=False, pages=[]),
-        )
-
     def _create_pagination(self, response: CompanyQueryResponse) -> Pagination:
         paginator = Paginator(
             request=self.request,

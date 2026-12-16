@@ -118,28 +118,6 @@ class LoginForm(Form):
         return WtFormField(self.remember)
 
 
-class CompanySearchForm(Form):
-    choices = [
-        ("Name", trans.lazy_gettext("Name")),
-        ("Email", trans.lazy_gettext("Email")),
-    ]
-    select = SelectField(
-        trans.lazy_gettext("Search for company"),
-        choices=choices,
-        default="Name",
-    )
-    search = StringField(
-        trans.lazy_gettext("Search term"),
-        default="",
-    )
-
-    def get_query_string(self) -> str:
-        return self.data["search"]
-
-    def get_category_string(self) -> str:
-        return self.data["select"]
-
-
 class CreateCollaborationForm(Form):
     name = StringField(
         render_kw={"placeholder": trans.lazy_gettext("Name")},

@@ -17,14 +17,17 @@
                 <div class="field">
                     <div class="control">
                         <div class="select is-large is-fullwidth">
-                            {{ form.select }}
+                            <select id="select" name="select">
+                                <option value="Name" {% if form.select_value == "Name" %}selected{% endif %}>{{ gettext("Name") }}</option>
+                                <option value="Email" {% if form.select_value == "Email" %}selected{% endif %}>{{ gettext("Email") }}</option>
+                            </select>
                         </div>
                     </div>
                     <p class="help">{{ gettext("Search by name or email")}}</p>
                 </div>
                 <div class="field">
                     <div class="control">
-                        {{ form.search(class_="input is-large") }}
+                        <input class="input is-large" id="search" name="search" type="text" value="{{ form.search_value }}">
                     </div>
                 </div>
                 <button class="button is-block is-primary is-large is-fullwidth">

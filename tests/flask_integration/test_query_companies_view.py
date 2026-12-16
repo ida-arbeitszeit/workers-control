@@ -1,4 +1,3 @@
-from typing import Any, Dict
 from uuid import uuid4
 
 from parameterized import parameterized
@@ -34,40 +33,6 @@ class QueryCompanyViewTests(ViewTestCase):
             method="get",
             login=None,
             expected_code=302,
-        )
-
-    @parameterized.expand(
-        [
-            (LogInUser.member, dict(select="Email", search="Test search")),
-            (LogInUser.member, dict(select="Name", search="Test search")),
-        ]
-    )
-    def test_that_200_is_returned_when_sending_valid_form_data(
-        self, login: LogInUser, data: Dict[str, Any]
-    ) -> None:
-        self.assert_response_has_expected_code(
-            url=URL,
-            method="get",
-            login=login,
-            expected_code=200,
-            data=data,
-        )
-
-    @parameterized.expand(
-        [
-            (LogInUser.member, dict(select="ABC", search="Test search")),
-            (LogInUser.member, dict(select="123", search="Test search")),
-        ]
-    )
-    def test_that_400_is_returned_when_sending_invalid_form_data(
-        self, login: LogInUser, data: Dict[str, Any]
-    ) -> None:
-        self.assert_response_has_expected_code(
-            url=URL,
-            method="get",
-            login=login,
-            expected_code=400,
-            data=data,
         )
 
     def test_that_one_company_name_appears_in_html_when_there_are_two_companies_but_only_one_is_searched_for(

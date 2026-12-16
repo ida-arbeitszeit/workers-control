@@ -226,13 +226,6 @@ class RequestEmailAddressChangeForm(Form):
         return WtFormField(self.current_password)
 
 
-class ConfirmEmailAddressChangeForm(Form):
-    is_accepted = BooleanField()
-
-    def is_accepted_field(self) -> WtFormField[bool]:
-        return WtFormField(self.is_accepted)
-
-
 class ChangeUserNameForm(Form):
     new_name = StringField(
         label=trans.lazy_gettext("New name"),

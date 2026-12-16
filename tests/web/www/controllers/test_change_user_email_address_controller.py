@@ -5,7 +5,7 @@ from parameterized import parameterized
 
 from tests.base_test_case import BaseTestCase
 from tests.datetime_service import datetime_utc
-from tests.web.www.forms import ConfirmEmailAddressChangeFormImpl
+from tests.web.www.request import FakeRequest
 from workers_control.web.www.controllers.change_user_email_address_controller import (
     ChangeUserEmailAddressController,
 )
@@ -81,40 +81,61 @@ class CreateInteractorRequestTests(BaseTestCase):
         self.controller = self.injector.get(ChangeUserEmailAddressController)
 
     def test_when_no_user_is_logged_in_return_none(self) -> None:
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=True)
-        result = self.controller.create_interactor_request("new_email", form)
+        result = self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted="true")
+        )
         assert result is None
 
-    def test_when_form_is_not_accepted_return_none(self) -> None:
+    @parameterized.expand(
+        [
+            ("false",),
+            ("y",),
+            (None,),
+        ]
+    )
+    def test_when_form_is_not_accepted_return_none(
+        self, is_accepted: str | None
+    ) -> None:
         self.session.login_company(uuid4())
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=False)
-        result = self.controller.create_interactor_request("new_email", form)
+        result = self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted=is_accepted)
+        )
         assert result is None
 
     def test_when_form_is_not_accepted_notify_user(self) -> None:
         self.session.login_company(uuid4())
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=False)
         assert not self.notifier.infos
-        self.controller.create_interactor_request("new_email", form)
+        self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted="false")
+        )
         assert self.notifier.infos
 
     def test_when_form_is_accepted_return_request(self) -> None:
         self.session.login_company(uuid4())
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=True)
-        result = self.controller.create_interactor_request("new_email", form)
+        result = self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted="true")
+        )
         assert result
 
     def test_when_form_is_accepted_return_request_with_new_email(self) -> None:
         self.session.login_company(uuid4())
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=True)
-        result = self.controller.create_interactor_request("new_email", form)
+        result = self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted="true")
+        )
         assert result
         assert result.new_email == "new_email"
 
     def test_when_form_is_accepted_return_request_with_current_user(self) -> None:
         company_id = uuid4()
         self.session.login_company(company_id)
-        form = ConfirmEmailAddressChangeFormImpl(is_accepted=True)
-        result = self.controller.create_interactor_request("new_email", form)
+        result = self.controller.create_interactor_request(
+            "new_email", self._get_request(is_accepted="true")
+        )
         assert result
         assert result.user == company_id
+
+    def _get_request(self, is_accepted: str | None) -> FakeRequest:
+        request = FakeRequest()
+        if is_accepted is not None:
+            request.set_form("is_accepted", is_accepted)
+        return request

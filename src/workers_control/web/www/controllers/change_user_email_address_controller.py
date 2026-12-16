@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from workers_control.core.interactors import change_user_email_address
-from workers_control.web.forms import ConfirmEmailAddressChangeForm
 from workers_control.web.notification import Notifier
+from workers_control.web.request import Request
 from workers_control.web.session import Session
 from workers_control.web.token import TokenService
 from workers_control.web.translator import Translator
@@ -17,12 +17,12 @@ class ChangeUserEmailAddressController:
     translator: Translator
 
     def create_interactor_request(
-        self, new_email_address: str, form: ConfirmEmailAddressChangeForm
+        self, new_email_address: str, request: Request
     ) -> change_user_email_address.Request | None:
         current_user = self.session.get_current_user()
         if current_user is None:
             return None
-        if not form.is_accepted_field().get_value():
+        if request.get_form("is_accepted") != "true":
             self.notifier.display_info(
                 self.translator.gettext("Email address remains unchanged.")
             )

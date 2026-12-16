@@ -189,13 +189,6 @@ class RegisterProductiveConsumptionForm(Form):
         return WtFormField(self.type_of_consumption)
 
 
-class AnswerCompanyWorkInviteForm(Form):
-    is_accepted = BooleanField()
-
-    def get_is_accepted_field(self) -> bool:
-        return self.data["is_accepted"]
-
-
 class RequestCoordinationTransferForm(Form):
     candidate = StringField()
     collaboration = StringField()

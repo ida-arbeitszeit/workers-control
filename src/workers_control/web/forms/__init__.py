@@ -92,10 +92,6 @@ class RequestCoordinationTransferForm(Protocol):
     def collaboration_field(self) -> FormField[str]: ...
 
 
-class ConfirmEmailAddressChangeForm(Protocol):
-    def is_accepted_field(self) -> FormField[bool]: ...
-
-
 @dataclass(kw_only=True)
 class RegisterPrivateConsumptionForm:
     plan_id_value: str
@@ -145,3 +141,9 @@ class QueryOffersForm:
     radio_value: str
     include_expired_plans_value: bool
     include_basic_services_value: bool
+
+
+@dataclass(kw_only=True)
+class QueryCompaniesForm:
+    search_value: str
+    select_value: str

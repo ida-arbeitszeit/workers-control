@@ -118,28 +118,6 @@ class LoginForm(Form):
         return WtFormField(self.remember)
 
 
-class CompanySearchForm(Form):
-    choices = [
-        ("Name", trans.lazy_gettext("Name")),
-        ("Email", trans.lazy_gettext("Email")),
-    ]
-    select = SelectField(
-        trans.lazy_gettext("Search for company"),
-        choices=choices,
-        default="Name",
-    )
-    search = StringField(
-        trans.lazy_gettext("Search term"),
-        default="",
-    )
-
-    def get_query_string(self) -> str:
-        return self.data["search"]
-
-    def get_category_string(self) -> str:
-        return self.data["select"]
-
-
 class CreateCollaborationForm(Form):
     name = StringField(
         render_kw={"placeholder": trans.lazy_gettext("Name")},
@@ -211,13 +189,6 @@ class RegisterProductiveConsumptionForm(Form):
         return WtFormField(self.type_of_consumption)
 
 
-class AnswerCompanyWorkInviteForm(Form):
-    is_accepted = BooleanField()
-
-    def get_is_accepted_field(self) -> bool:
-        return self.data["is_accepted"]
-
-
 class RequestCoordinationTransferForm(Form):
     candidate = StringField()
     collaboration = StringField()
@@ -253,13 +224,6 @@ class RequestEmailAddressChangeForm(Form):
     @property
     def current_password_field(self) -> WtFormField[str]:
         return WtFormField(self.current_password)
-
-
-class ConfirmEmailAddressChangeForm(Form):
-    is_accepted = BooleanField()
-
-    def is_accepted_field(self) -> WtFormField[bool]:
-        return WtFormField(self.is_accepted)
 
 
 class ChangeUserNameForm(Form):

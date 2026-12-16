@@ -2,17 +2,16 @@ from dataclasses import dataclass
 from typing import cast
 from uuid import UUID
 
-from flask import Response, redirect, render_template, request
+from flask import Response, redirect, render_template
 
 from workers_control.core.interactors.answer_company_work_invite import (
     AnswerCompanyWorkInviteInteractor,
-    AnswerCompanyWorkInviteRequest,
 )
 from workers_control.core.interactors.show_company_work_invite_details import (
     ShowCompanyWorkInviteDetailsInteractor,
 )
 from workers_control.db import commit_changes
-from workers_control.flask.forms import AnswerCompanyWorkInviteForm
+from workers_control.flask.flask_request import FlaskRequest
 from workers_control.flask.views.http_error_view import http_404
 from workers_control.web.www.controllers.answer_company_work_invite_controller import (
     AnswerCompanyWorkInviteController,
@@ -38,6 +37,7 @@ class CompanyWorkInviteView:
     answer_controller: AnswerCompanyWorkInviteController
     answer_presenter: AnswerCompanyWorkInvitePresenter
     answer_interactor: AnswerCompanyWorkInviteInteractor
+    request: FlaskRequest
 
     def GET(self, invite_id: UUID) -> Response:
         interactor_request = self.details_controller.create_interactor_request(
@@ -58,11 +58,11 @@ class CompanyWorkInviteView:
 
     @commit_changes
     def POST(self, invite_id: UUID) -> Response:
-        form = AnswerCompanyWorkInviteForm(request.form)
         interactor_request = self.answer_controller.import_form_data(
-            form=form, invite_id=invite_id
+            request=self.request, invite_id=invite_id
         )
-        assert isinstance(interactor_request, AnswerCompanyWorkInviteRequest)
+        if interactor_request is None:
+            return http_404()
         interactor_response = self.answer_interactor.execute(interactor_request)
         view_model = self.answer_presenter.present(interactor_response)
         return cast(Response, redirect(view_model.redirect_url))

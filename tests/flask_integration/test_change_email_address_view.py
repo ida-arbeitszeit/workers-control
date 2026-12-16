@@ -81,7 +81,7 @@ class ChangeEmailAddressViewTests(ViewTestCase):
         )
         response = self.client.post(
             self._construct_url(token=self._valid_token()),
-            data=dict(is_accepted="y"),
+            data=dict(is_accepted="true"),
             follow_redirects=False,
         )
         self.assertEqual(response.status_code, 302)

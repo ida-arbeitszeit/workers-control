@@ -57,8 +57,8 @@ class LoggedInUserTests(ViewTestCase):
         response = self.client.get(self.url)
         assert response.status_code == 200
 
-    def test_logged_in_member_gets_logged_out(self) -> None:
+    def test_logged_in_member_stays_logged_in(self) -> None:
         self.login_member()
         self.client.get(self.url)
         response = self.client.get("/member/dashboard")
-        assert response.status_code == 302
+        assert response.status_code == 200

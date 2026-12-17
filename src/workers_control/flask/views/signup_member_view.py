@@ -28,22 +28,16 @@ class SignupMemberView:
     flask_session: FlaskSession
 
     def GET(self) -> Response:
-        if self.flask_session.is_current_user_authenticated():
-            if self.flask_session.is_logged_in_as_member():
-                return redirect(url_for("main_member.dashboard"))
-            else:
-                self.flask_session.logout()
+        if self.flask_session.is_logged_in_as_member():
+            return redirect(url_for("main_member.dashboard"))
         return render_template(
             TEMPLATE_NAME, form=RegisterForm(email_value="", name_value="")
         )
 
     @commit_changes
     def POST(self) -> Response:
-        if self.flask_session.is_current_user_authenticated():
-            if self.flask_session.is_logged_in_as_member():
-                return redirect(url_for("main_member.dashboard"))
-            else:
-                self.flask_session.logout()
+        if self.flask_session.is_logged_in_as_member():
+            return redirect(url_for("main_member.dashboard"))
         match self.controller.create_request(FlaskRequest()):
             case RegisterForm() as form:
                 return self._render_form_with_errors(form)

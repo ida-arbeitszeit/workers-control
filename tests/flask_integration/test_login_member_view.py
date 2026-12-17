@@ -85,3 +85,11 @@ class StartViewTests(ViewTestCase):
             ),
         )
         assert response2.location.endswith("/member/dashboard")
+
+
+class LoggedInUserTests(ViewTestCase):
+    def test_logged_in_company_stays_logged_in(self) -> None:
+        self.login_company()
+        self.client.get("/login-member")
+        response = self.client.get("/company/dashboard")
+        assert response.status_code == 200

@@ -47,11 +47,11 @@ class MemberTest(ViewTestCase):
         self.url = "/company/dashboard"
         self.member = self.login_member()
 
-    def test_member_gets_redirected_to_start_page(
+    def test_member_gets_redirected_to_member_dashboard(
         self,
     ) -> None:
         response = self.client.get(self.url, follow_redirects=True)
-        assert response.request.url == self.url_index.get_start_page_url()
+        assert response.request.url == self.url_index.get_member_dashboard_url()
 
 
 class UnconfirmedCompanyTests(ViewTestCase):

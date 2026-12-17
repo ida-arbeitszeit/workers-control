@@ -43,25 +43,21 @@ class UserTypeChangesTests(ViewTestCase):
         super().setUp()
         self.url = "/signup-member"
 
-    def test_user_type_in_session_is_set_to_none_when_company_accesses_page(
+    def test_user_type_in_session_does_not_change_when_company_accesses_page(
         self,
     ) -> None:
         self.login_company()
-        with self.client.session_transaction() as session:
-            self.assertEqual(session["user_type"], "company")
         self.client.get(self.url)
         with self.client.session_transaction() as session:
-            self.assertIsNone(session["user_type"])
+            self.assertEqual(session["user_type"], "company")
 
-    def test_user_type_in_session_is_set_to_none_when_accountant_accesses_page(
+    def test_user_type_in_session_does_not_change_when_accountant_accesses_page(
         self,
     ) -> None:
         self.login_accountant()
-        with self.client.session_transaction() as session:
-            self.assertEqual(session["user_type"], "accountant")
         self.client.get(self.url)
         with self.client.session_transaction() as session:
-            self.assertIsNone(session["user_type"])
+            self.assertEqual(session["user_type"], "accountant")
 
     def test_user_type_in_session_does_not_change_when_member_accesses_page(
         self,
@@ -92,15 +88,17 @@ class LoggedInUserPostTests(ViewTestCase):
         self.client.post(self.url, data=create_signup_form(email))
         assert not self.database_gateway.get_members().with_email_address(email)
 
-    @parameterized.expand([(LogInUser.company,), (LogInUser.accountant,)])
-    def test_that_other_logged_in_users_are_logged_out_when_email_is_invalid(
-        self, login: LogInUser
+    @parameterized.expand(
+        [(LogInUser.company, "company"), (LogInUser.accountant, "accountant")]
+    )
+    def test_that_other_logged_in_users_stay_logged_in_when_email_is_invalid(
+        self, login: LogInUser, user_type: str
     ) -> None:
         self.login_user(login)
         response = self.client.post(self.url, data=create_signup_form("invalid_email"))
         self.assertEqual(response.status_code, 400)
         with self.client.session_transaction() as session:
-            self.assertIsNone(session["user_type"])
+            self.assertEqual(session["user_type"], user_type)
 
     def test_that_logged_in_company_can_register_as_member(self) -> None:
         self.login_company()

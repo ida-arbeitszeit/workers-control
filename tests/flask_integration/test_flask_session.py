@@ -28,14 +28,20 @@ class FlaskSessionTests(ViewTestCase):
         self,
     ) -> None:
         self.log_in(LogInUser.member, remember=True)
-        self.client.get("/logout")
+        self.client.post("/logout")
         assert not self.cookie_has_expiration_date()
 
     def test_user_cannot_access_dashboard_after_logout(self) -> None:
         self.log_in(LogInUser.member, remember=False)
-        self.client.get("/logout")
+        self.client.post("/logout")
         response = self.client.get("/member/dashboard")
         assert response.status_code == 302
+
+    def test_get_request_to_logout_does_not_log_user_out(self) -> None:
+        self.log_in(LogInUser.member, remember=False)
+        self.client.get("/logout")
+        response = self.client.get("/member/dashboard")
+        assert response.status_code == 200
 
     def log_in(self, user: LogInUser, remember: bool) -> None:
         email = self.email_generator.get_random_email()

@@ -38,21 +38,21 @@ class MemberAuthenticator:
             )
             self.session.set_next_url(self.request.get_request_target())
             return self.url_index.get_start_page_url()
-        else:
-            email = (
-                self.database.get_email_addresses()
-                .that_belong_to_member(user_id)
-                .first()
-            )
-            if email:
-                if not email.confirmed_on:
-                    return self.url_index.get_unconfirmed_member_url()
-                else:
-                    return None
-            else:
-                self._notify_incorrect_account()
-                self.session.logout()
-                return self.url_index.get_start_page_url()
+        if self.session.get_user_role() != UserRole.member:
+            self._notify_incorrect_account()
+            return self.url_index.get_start_page_url()
+        email = (
+            self.database.get_email_addresses().that_belong_to_member(user_id).first()
+        )
+        if not email:
+            # A session of a member that no longer exists would otherwise
+            # redirect back and forth between the start page and this page.
+            self._notify_incorrect_account()
+            self.session.logout()
+            return self.url_index.get_start_page_url()
+        if not email.confirmed_on:
+            return self.url_index.get_unconfirmed_member_url()
+        return None
 
     def _notify_incorrect_account(self) -> None:
         self.notifier.display_warning(
@@ -82,32 +82,32 @@ class CompanyAuthenticator:
 
     def redirect_user_to_company_login(self) -> Optional[str]:
         user_id = self.session.get_current_user()
-        if user_id:
-            email = (
-                self.database.get_email_addresses()
-                .that_belong_to_company(user_id)
-                .first()
-            )
-            if email:
-                if email.confirmed_on:
-                    return None
-                else:
-                    return self.url_index.get_unconfirmed_company_url()
-            else:
-                self.notifier.display_warning(
-                    self.translator.gettext(
-                        "You are not logged in with the correct account."
-                    )
-                )
-                self.session.logout()
-                return self.url_index.get_start_page_url()
-        else:
-            # not an authenticated user
+        if not user_id:
             self.notifier.display_warning(
                 self.translator.gettext("Please log in to view this page.")
             )
             self.session.set_next_url(self.request.get_request_target())
             return self.url_index.get_start_page_url()
+        if self.session.get_user_role() != UserRole.company:
+            self._notify_incorrect_account()
+            return self.url_index.get_start_page_url()
+        email = (
+            self.database.get_email_addresses().that_belong_to_company(user_id).first()
+        )
+        if not email:
+            # A session of a company that no longer exists would otherwise
+            # redirect back and forth between the start page and this page.
+            self._notify_incorrect_account()
+            self.session.logout()
+            return self.url_index.get_start_page_url()
+        if not email.confirmed_on:
+            return self.url_index.get_unconfirmed_company_url()
+        return None
+
+    def _notify_incorrect_account(self) -> None:
+        self.notifier.display_warning(
+            self.translator.gettext("You are not logged in with the correct account.")
+        )
 
 
 @dataclass
@@ -134,7 +134,6 @@ class AccountantAuthenticator:
                     "You are not logged in with the correct account."
                 )
             )
-            self.session.logout()
             return self.url_index.get_start_page_url()
 
 

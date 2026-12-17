@@ -43,8 +43,6 @@ class LogInAccountantView:
         return FlaskResponse(render_template(TEMPLATE_NAME, form=form), status=401)
 
     def _render_or_redirect_authenticated(self, form: LoginForm) -> Response:
-        if self.flask_session.is_current_user_authenticated():
-            if self.flask_session.is_logged_in_as_accountant():
-                return redirect(url_for("main_accountant.dashboard"))
-            self.flask_session.logout()
+        if self.flask_session.is_logged_in_as_accountant():
+            return redirect(url_for("main_accountant.dashboard"))
         return render_template(TEMPLATE_NAME, form=form)

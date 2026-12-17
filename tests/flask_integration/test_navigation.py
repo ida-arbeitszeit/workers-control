@@ -22,6 +22,11 @@ class NavigationTests(ViewTestCase):
         response = self.client.get(self.url)
         assert 'href="/user/account"' in response.text
 
+    def test_logged_in_user_sees_form_that_posts_to_logout(self) -> None:
+        self.login_member()
+        response = self.client.get(self.url)
+        assert 'method="POST" action="/logout"' in response.text
+
     def test_anonymous_users_see_no_link_to_a_user_account(self) -> None:
         response = self.client.get(self.url)
         assert 'href="/user/account"' not in response.text

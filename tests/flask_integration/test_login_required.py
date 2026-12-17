@@ -8,7 +8,7 @@ PLOT_URL = "/plots/global_barplot_for_plans?productive_plans=1&public_plans=2"
 class AnonymousUserTests(ViewTestCase):
     @parameterized.expand(
         [
-            ("GET", "/logout"),
+            ("POST", "/logout"),
             ("GET", PLOT_URL),
             ("GET", "/unconfirmed-member"),
             ("POST", "/member/resend"),
@@ -22,11 +22,11 @@ class AnonymousUserTests(ViewTestCase):
         assert response.location == "/"
 
     def test_anonymous_user_is_asked_to_log_in(self) -> None:
-        response = self.client.get("/logout", follow_redirects=True)
+        response = self.client.post("/logout", follow_redirects=True)
         assert "Please log in to view this page." in response.text
 
     def test_user_is_not_logged_out_again_after_logging_in(self) -> None:
-        self.client.get("/logout")
+        self.client.post("/logout")
         self.login_member()
         response = self.client.get("/member/dashboard")
         assert response.status_code == 200

@@ -38,7 +38,7 @@ class DebugMailSender(EmailSenderPlugin):
     def send_message(
         self,
         subject: str,
-        recipient: list[str],
+        recipient: str,
         html: str,
         sender: str,
     ) -> None:

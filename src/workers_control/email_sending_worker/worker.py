@@ -62,7 +62,7 @@ class EmailWorker:
             try:
                 self.mail_service.send_message(
                     subject=email.subject,
-                    recipient=email.recipient.split(","),
+                    recipient=email.recipient,
                     html=email.html,
                     sender=email.sender,
                 )

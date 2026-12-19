@@ -27,7 +27,7 @@ class SmtpMailServiceTimeoutTests(TestCase):
         )
         service.send_message(
             subject="hello",
-            recipient=["to@example.org"],
+            recipient="to@example.org",
             html="<p>hi</p>",
             sender="from@example.org",
         )

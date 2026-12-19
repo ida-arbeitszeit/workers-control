@@ -61,20 +61,18 @@ class CompanyTest(ViewTestCase):
         self.url = "/member/consumptions"
         self.login_company()
 
-    def test_company_gets_redirected_to_start_page(
+    def test_company_gets_redirected_to_company_dashboard(
         self,
     ) -> None:
         response = self.client.get(self.url, follow_redirects=True)
-        assert response.request.url == self.url_index.get_start_page_url()
+        assert response.request.url == self.url_index.get_company_dashboard_url()
 
-    def test_user_type_in_session_is_set_to_none_when_company_accesses_page(
+    def test_user_type_in_session_does_not_change_when_company_accesses_page(
         self,
     ) -> None:
-        with self.client.session_transaction() as session:
-            self.assertEqual(session["user_type"], "company")
         self.client.get(self.url)
         with self.client.session_transaction() as session:
-            self.assertIsNone(session["user_type"])
+            self.assertEqual(session["user_type"], "company")
 
 
 class UnconfirmedMemberTests(ViewTestCase):

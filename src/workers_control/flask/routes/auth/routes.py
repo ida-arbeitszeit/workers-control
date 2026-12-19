@@ -166,7 +166,7 @@ class signup_accountant(SignupAccountantView): ...
 class login_accountant(LogInAccountantView): ...
 
 
-@auth.route("/logout")
+@auth.route("/logout", methods=["POST"])
 @with_injection()
 @login_required
 def logout(flask_session: FlaskSession) -> Response:

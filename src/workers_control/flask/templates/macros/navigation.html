@@ -33,10 +33,12 @@
       aria-label="{{ gettext('User account') }}" title="{{ gettext('User account') }}">
       <span class="icon">{{ "circle-user"|icon }}</span>
     </a>
-    <a class="button is-white" href="{{ url_for('auth.logout') }}"
-      aria-label="{{ gettext('Sign out') }}" title="{{ gettext('Sign out') }}">
-      <span class="icon">{{ "sign-out"|icon }}</span>
-    </a>
+    <form class="is-flex" method="POST" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="button is-white"
+        aria-label="{{ gettext('Sign out') }}" title="{{ gettext('Sign out') }}">
+        <span class="icon">{{ "sign-out"|icon }}</span>
+      </button>
+    </form>
     {% endif %}
   </div>
 </header>

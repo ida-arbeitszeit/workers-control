@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On the offers page, the second and later pages no longer leave out basic services when no search was submitted. Before, these pages could be empty.
 
+### Security
+
+- Links from other websites can no longer sign users out. Opening a login or signup page, or a page meant for another kind of account, no longer ends the current session. Only the "Sign out" button signs users out.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

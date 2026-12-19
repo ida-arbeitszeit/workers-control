@@ -6,7 +6,7 @@ class EmailSenderPlugin(ABC):
     def send_message(
         self,
         subject: str,
-        recipient: list[str],
+        recipient: str,
         html: str,
         sender: str,
     ) -> None:

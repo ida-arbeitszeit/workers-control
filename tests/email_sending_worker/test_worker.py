@@ -12,17 +12,17 @@ from workers_control.email_sending_worker.worker import EmailWorker
 
 @dataclass
 class CapturingMailService(EmailSenderPlugin):
-    sent: List[Tuple[str, list[str], str, str]] = field(default_factory=list)
+    sent: List[Tuple[str, str, str, str]] = field(default_factory=list)
     fail_with: Optional[Exception] = None
     failing_recipients: Set[str] = field(default_factory=set)
     on_send: Optional[Callable[[], None]] = None
 
     def send_message(
-        self, subject: str, recipient: list[str], html: str, sender: str
+        self, subject: str, recipient: str, html: str, sender: str
     ) -> None:
         if self.fail_with is not None:
             raise self.fail_with
-        if self.failing_recipients.intersection(recipient):
+        if recipient in self.failing_recipients:
             raise RuntimeError("recipient refused")
         self.sent.append((subject, recipient, html, sender))
         if self.on_send is not None:
@@ -117,7 +117,7 @@ class EmailWorkerTests(BaseTestCase):
         recipients_sent_in_order = [args[1] for args in self.mail_service.sent]
         self.assertEqual(
             recipients_sent_in_order,
-            [["first@example.org"], ["second@example.org"]],
+            ["first@example.org", "second@example.org"],
         )
 
     def test_failed_emails_are_retried_in_creation_order(self) -> None:
@@ -131,7 +131,7 @@ class EmailWorkerTests(BaseTestCase):
         recipients_sent_in_order = [args[1] for args in self.mail_service.sent]
         self.assertEqual(
             recipients_sent_in_order,
-            [["first@example.org"], ["second@example.org"]],
+            ["first@example.org", "second@example.org"],
         )
 
     def test_emails_that_keep_failing_do_not_block_a_new_email(self) -> None:
@@ -144,7 +144,7 @@ class EmailWorkerTests(BaseTestCase):
         self._create_email(recipient="new@example.org")
         sent = self.worker.run_once()
         self.assertEqual(sent, 1)
-        self.assertEqual(self.mail_service.sent[0][1], ["new@example.org"])
+        self.assertEqual(self.mail_service.sent[0][1], "new@example.org")
 
     def test_stopping_the_worker_during_a_batch_skips_the_remaining_emails(
         self,
@@ -155,7 +155,7 @@ class EmailWorkerTests(BaseTestCase):
         self.mail_service.on_send = self.worker.stop
         sent = self.worker.run_once()
         self.assertEqual(sent, 1)
-        self.assertEqual(self.mail_service.sent[0][1], ["first@example.org"])
+        self.assertEqual(self.mail_service.sent[0][1], "first@example.org")
         self.assertEqual(len(self.mail_service.sent), 1)
 
     def test_emails_sent_before_stopping_the_worker_are_committed(self) -> None:
@@ -164,13 +164,6 @@ class EmailWorkerTests(BaseTestCase):
         self.mail_service.on_send = self.worker.stop
         self.worker.run_once()
         self.assertEqual(self.commits, 1)
-
-    def test_recipient_string_is_split_into_list_for_smtp(self) -> None:
-        self._create_email(recipient="a@example.org,b@example.org")
-        self.worker.run_once()
-        self.assertEqual(
-            self.mail_service.sent[0][1], ["a@example.org", "b@example.org"]
-        )
 
     def test_commit_is_called_after_processing_a_batch(self) -> None:
         self._create_email()

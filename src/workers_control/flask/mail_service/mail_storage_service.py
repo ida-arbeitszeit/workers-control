@@ -18,10 +18,12 @@ class MailStorageService(EmailPlugin):
         html: str,
         sender: str,
     ) -> None:
-        self.database_gateway.create_email(
-            created_at=self.datetime_service.now(),
-            recipient=",".join(recipients),
-            sender=sender,
-            subject=subject,
-            html=html,
-        )
+        now = self.datetime_service.now()
+        for recipient in recipients:
+            self.database_gateway.create_email(
+                created_at=now,
+                recipient=recipient,
+                sender=sender,
+                subject=subject,
+                html=html,
+            )

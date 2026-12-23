@@ -8,6 +8,7 @@ from tests.datetime_service import datetime_utc
 from workers_control.core.interactors.register_productive_consumption import (
     RegisterProductiveConsumptionInteractor,
     RegisterProductiveConsumptionRequest,
+    RegisterProductiveConsumptionResponse,
 )
 from workers_control.core.records import (
     ConsumptionType,
@@ -43,6 +44,7 @@ class TestRejection(InteractorBase):
                 plan=uuid4(),
                 amount=1,
                 consumption_type=ConsumptionType.means_of_prod,
+                consumption_id=uuid4(),
             )
         )
         assert response.is_rejected
@@ -56,7 +58,9 @@ class TestRejection(InteractorBase):
         consumption_type = ConsumptionType.means_of_prod
         pieces = 5
         response = self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, pieces, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, pieces, consumption_type, uuid4()
+            )
         )
         assert response.is_rejected
         assert response.rejection_reason == response.RejectionReason.plan_is_not_active
@@ -68,7 +72,9 @@ class TestRejection(InteractorBase):
         plan = self.plan_generator.create_plan()
         consumption_type = ConsumptionType.consumption
         response = self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, 5, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, 5, consumption_type, uuid4()
+            )
         )
         assert response.is_rejected
         assert (
@@ -81,7 +87,9 @@ class TestRejection(InteractorBase):
         plan = self.plan_generator.create_plan(is_public_service=True)
         consumption_type = ConsumptionType.means_of_prod
         response = self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, 5, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, 5, consumption_type, uuid4()
+            )
         )
         assert response.is_rejected
         assert (
@@ -94,7 +102,9 @@ class TestRejection(InteractorBase):
         plan = self.plan_generator.create_plan(planner=sender)
         consumption_type = ConsumptionType.means_of_prod
         response = self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, 5, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, 5, consumption_type, uuid4()
+            )
         )
         assert response.is_rejected
         assert response.rejection_reason == response.RejectionReason.consumer_is_planner
@@ -108,7 +118,9 @@ class TestBalanceChanges(InteractorBase):
         pieces = 5
 
         self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, pieces, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, pieces, consumption_type, uuid4()
+            )
         )
 
         price_total = pieces * self.price_checker.get_price_per_unit(plan)
@@ -124,7 +136,9 @@ class TestBalanceChanges(InteractorBase):
         pieces = 5
 
         self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, pieces, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, pieces, consumption_type, uuid4()
+            )
         )
 
         price_total = pieces * self.price_checker.get_price_per_unit(plan)
@@ -151,7 +165,9 @@ class TestBalanceChanges(InteractorBase):
             planner
         ).prd_account == Decimal("-3")
         self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, pieces, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, pieces, consumption_type, uuid4()
+            )
         )
         assert self.balance_checker.get_company_account_balances(
             planner
@@ -173,7 +189,9 @@ class TestBalanceChanges(InteractorBase):
             planner
         ).prd_account
         self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, pieces, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, pieces, consumption_type, uuid4()
+            )
         )
         assert (
             self.balance_checker.get_company_account_balances(planner).prd_account
@@ -208,7 +226,9 @@ class TestBalanceChanges(InteractorBase):
             sender
         ).r_account
         self.interactor.execute(
-            RegisterProductiveConsumptionRequest(sender, plan, 1, consumption_type)
+            RegisterProductiveConsumptionRequest(
+                sender, plan, 1, consumption_type, uuid4()
+            )
         )
         assert self.balance_checker.get_company_account_balances(
             sender
@@ -624,3 +644,76 @@ class TestConsumptionRecords(InteractorBase):
 
     def get_consumption_records(self) -> list[ProductiveConsumption]:
         return list(self.database_gateway.get_productive_consumptions())
+
+
+class TestRepeatedRegistration(InteractorBase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.consumer = self.company_generator.create_company()
+        self.plan = self.plan_generator.create_plan()
+
+    def test_that_consumption_record_has_the_requested_consumption_id(self) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        records = list(self.database_gateway.get_productive_consumptions())
+        assert len(records) == 1
+        assert records[0].id == consumption_id
+
+    def test_that_second_registration_with_same_consumption_id_is_rejected(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        response = self.register(consumption_id)
+        assert response.is_rejected
+        assert response.rejection_reason == response.RejectionReason.already_registered
+
+    def test_that_second_registration_with_same_consumption_id_creates_no_further_record(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        self.register(consumption_id)
+        assert len(self.database_gateway.get_productive_consumptions()) == 1
+
+    def test_that_second_registration_with_same_consumption_id_creates_no_further_transfer(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        self.register(consumption_id)
+        assert (
+            len(self._get_transfers_of_type(TransferType.productive_consumption_p)) == 1
+        )
+
+    def test_that_consumer_is_charged_only_once_for_same_consumption_id(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        balance_after_first_registration = (
+            self.balance_checker.get_company_account_balances(self.consumer).p_account
+        )
+        self.register(consumption_id)
+        assert (
+            self.balance_checker.get_company_account_balances(self.consumer).p_account
+            == balance_after_first_registration
+        )
+
+    def test_that_registrations_with_different_consumption_ids_create_two_records(
+        self,
+    ) -> None:
+        self.register(uuid4())
+        self.register(uuid4())
+        assert len(self.database_gateway.get_productive_consumptions()) == 2
+
+    def register(self, consumption_id: UUID) -> RegisterProductiveConsumptionResponse:
+        return self.interactor.execute(
+            RegisterProductiveConsumptionRequest(
+                consumer=self.consumer,
+                plan=self.plan,
+                amount=1,
+                consumption_type=ConsumptionType.means_of_prod,
+                consumption_id=consumption_id,
+            )
+        )

@@ -86,6 +86,32 @@ class RegisterProductiveConsumptionTests(BaseTestCase):
             self.notifier.warnings,
         )
 
+    def test_already_registered_consumption_shows_info_notification(self) -> None:
+        self.presenter.present(
+            RegisterProductiveConsumptionResponse(
+                rejection_reason=reasons.already_registered,
+            )
+        )
+        self.assertIn(
+            self.translator.gettext(
+                "This form was submitted more than once. Only the first submission was registered."
+            ),
+            self.notifier.infos,
+        )
+
+    def test_already_registered_consumption_redirects_to_company_consumptions(
+        self,
+    ) -> None:
+        view_model = self.presenter.present(
+            RegisterProductiveConsumptionResponse(
+                rejection_reason=reasons.already_registered,
+            )
+        )
+        self.assertEqual(
+            view_model.redirect_url,
+            self.url_index.get_company_consumptions_url(),
+        )
+
     def test_that_redirect_url_is_not_set_when_registration_got_rejected(self) -> None:
         response = self.create_failed_response()
         view_model = self.presenter.present(response)

@@ -1,6 +1,6 @@
 from decimal import Decimal
 from typing import Optional
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from tests.db.base_test_case import DatabaseTestCase
 from workers_control.core import records
@@ -14,6 +14,7 @@ class ProductiveConsumptionOfBasicServiceTests(DatabaseTestCase):
         consumer: Optional[records.Company] = None,
         basic_service: Optional[UUID] = None,
         amount: Decimal = Decimal(1),
+        consumption_id: Optional[UUID] = None,
     ) -> records.ProductiveConsumptionOfBasicService:
         if consumer is None:
             consumer = self.company_generator.create_company_record()
@@ -39,6 +40,7 @@ class ProductiveConsumptionOfBasicServiceTests(DatabaseTestCase):
             type=TransferType.taxes,
         )
         return self.database_gateway.create_productive_consumption_of_basic_service(
+            id=consumption_id or uuid4(),
             basic_service=basic_service,
             transfer_of_consumption=transfer_of_consumption.id,
             transfer_of_taxes=transfer_of_taxes.id,
@@ -50,6 +52,27 @@ class ProductiveConsumptionOfBasicServiceTests(DatabaseTestCase):
     def test_that_a_consumption_is_in_db_after_one_was_created(self) -> None:
         self._create_consumption()
         assert self.database_gateway.get_productive_consumptions_of_basic_service()
+
+    def test_that_consumption_is_created_with_the_given_id(self) -> None:
+        consumption_id = uuid4()
+        self._create_consumption(consumption_id=consumption_id)
+        consumption = (
+            self.database_gateway.get_productive_consumptions_of_basic_service().first()
+        )
+        assert consumption
+        assert consumption.id == consumption_id
+
+    def test_can_filter_consumptions_by_id(self) -> None:
+        consumption_id = uuid4()
+        self._create_consumption(consumption_id=consumption_id)
+        self._create_consumption()
+        consumptions = (
+            self.database_gateway.get_productive_consumptions_of_basic_service()
+        )
+        filtered = list(consumptions.with_id(consumption_id))
+        assert len(filtered) == 1
+        assert filtered[0].id == consumption_id
+        assert not consumptions.with_id(uuid4())
 
     def test_that_retrieved_consumption_references_the_specified_basic_service(
         self,

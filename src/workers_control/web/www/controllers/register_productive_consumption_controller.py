@@ -46,10 +46,22 @@ class RegisterProductiveConsumptionController:
         type_of_consumption = parse_formfield(
             form.type_of_consumption_field(), self.type_of_consumption_parser
         )
-        if not (plan and amount and type_of_consumption):
+        consumption_id = parse_formfield(
+            form.consumption_id_field(),
+            self.uuid_parser.with_invalid_uuid_message(
+                self.translator.gettext(
+                    "The form could not be processed. Please submit it again."
+                )
+            ),
+        )
+        if not (plan and amount and type_of_consumption and consumption_id):
             raise self.FormError()
         return RegisterProductiveConsumptionRequest(
-            consumer, plan.value, amount.value, type_of_consumption.value
+            consumer=consumer,
+            plan=plan.value,
+            amount=amount.value,
+            consumption_type=type_of_consumption.value,
+            consumption_id=consumption_id.value,
         )
 
 

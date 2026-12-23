@@ -45,7 +45,49 @@ class RegisterPrivateConsumptionOfBasicServicePresenterTests(BaseTestCase):
         assert isinstance(view_model, Redirect)
         assert view_model.url == self.url_index.get_my_private_consumptions_url()
 
-    @parameterized.expand([(reason,) for reason in RejectionReason])
+    def test_already_registered_displays_info_notification(self) -> None:
+        self.presenter.present(
+            RegisterPrivateConsumptionOfBasicServiceResponse(
+                rejection_reason=RejectionReason.already_registered
+            ),
+            request=FakeRequest(),
+        )
+        assert (
+            self.translator.gettext(
+                "This form was submitted more than once. Only the first submission was registered."
+            )
+            in self.notifier.infos
+        )
+
+    def test_already_registered_redirects_to_my_private_consumptions(self) -> None:
+        view_model = self.presenter.present(
+            RegisterPrivateConsumptionOfBasicServiceResponse(
+                rejection_reason=RejectionReason.already_registered
+            ),
+            request=FakeRequest(),
+        )
+        assert isinstance(view_model, Redirect)
+        assert view_model.url == self.url_index.get_my_private_consumptions_url()
+
+    def test_rerendered_form_keeps_submitted_consumption_id(self) -> None:
+        request = FakeRequest()
+        request.set_form("consumption_id", "submitted-id")
+        view_model = self.presenter.present(
+            RegisterPrivateConsumptionOfBasicServiceResponse(
+                rejection_reason=RejectionReason.basic_service_not_found
+            ),
+            request=request,
+        )
+        assert isinstance(view_model, RenderForm)
+        assert view_model.form.consumption_id_value == "submitted-id"
+
+    @parameterized.expand(
+        [
+            (reason,)
+            for reason in RejectionReason
+            if reason != RejectionReason.already_registered
+        ]
+    )
     def test_rejection_results_in_render_form(self, reason: RejectionReason) -> None:
         view_model = self.presenter.present(
             RegisterPrivateConsumptionOfBasicServiceResponse(rejection_reason=reason),

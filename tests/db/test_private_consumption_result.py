@@ -1,4 +1,5 @@
 from datetime import timedelta
+from uuid import uuid4
 
 from tests.control_thresholds import ControlThresholdsTestImpl
 from tests.datetime_service import datetime_utc
@@ -19,6 +20,15 @@ class PrivateConsumptionTests(DatabaseTestCase):
     ) -> None:
         self.consumption_generator.create_private_consumption()
         assert self.database_gateway.get_private_consumptions()
+
+    def test_that_consumption_is_created_with_the_given_id(self) -> None:
+        consumption_id = uuid4()
+        self.consumption_generator.create_private_consumption(
+            consumption_id=consumption_id
+        )
+        consumption = self.database_gateway.get_private_consumptions().first()
+        assert consumption
+        assert consumption.id == consumption_id
 
     def test_that_retrieved_consumption_contains_specified_plan_id(self) -> None:
         plan = self.plan_generator.create_plan()

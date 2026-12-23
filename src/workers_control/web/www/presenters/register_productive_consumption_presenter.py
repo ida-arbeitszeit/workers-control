@@ -46,6 +46,13 @@ class RegisterProductiveConsumptionPresenter:
                 self.trans.gettext("Successfully registered.")
             )
             redirect_url = self.url_index.get_company_consumptions_url()
+        elif interactor_response.rejection_reason == reasons.already_registered:
+            self.user_notifier.display_info(
+                self.trans.gettext(
+                    "This form was submitted more than once. Only the first submission was registered."
+                )
+            )
+            redirect_url = self.url_index.get_company_consumptions_url()
         elif interactor_response.rejection_reason == reasons.plan_not_found:
             self.user_notifier.display_warning(
                 self.trans.gettext("Plan does not exist.")

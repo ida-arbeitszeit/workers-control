@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import uuid4
 
 from flask import Response as FlaskResponse
 from flask import redirect, render_template
@@ -10,7 +11,7 @@ from workers_control.core.interactors.register_private_consumption import (
 from workers_control.core.interactors.select_private_consumption import (
     SelectPrivateConsumptionInteractor,
 )
-from workers_control.db import commit_changes
+from workers_control.db import commit_changes, retry_once_on_integrity_error
 from workers_control.flask.flask_request import FlaskRequest
 from workers_control.flask.flask_session import FlaskSession
 from workers_control.flask.types import Response
@@ -53,7 +54,9 @@ class RegisterPrivateConsumptionView:
             return FlaskResponse(
                 self._render_template(
                     form=RegisterPrivateConsumptionForm(
-                        plan_id_value="", amount_value=""
+                        plan_id_value="",
+                        amount_value="",
+                        consumption_id_value=str(uuid4()),
                     )
                 ),
                 status=400,
@@ -71,12 +74,14 @@ class RegisterPrivateConsumptionView:
             amount_value=(
                 str(view_model.amount) if view_model.amount is not None else ""
             ),
+            consumption_id_value=str(uuid4()),
         )
         return FlaskResponse(
             self._render_template(form=form, view_model=view_model),
             status=view_model.status_code,
         )
 
+    @retry_once_on_integrity_error
     @commit_changes
     def POST(self) -> Response:
         match self.controller.import_form_data(FlaskRequest()):

@@ -269,6 +269,8 @@ class PrivateConsumptionResult(QueryResult[records.PrivateConsumption], Protocol
 class PrivateConsumptionOfBasicServiceResult(
     QueryResult[records.PrivateConsumptionOfBasicService], Protocol
 ):
+    def with_id(self, id_: UUID) -> Self: ...
+
     def where_consumer_is_member(self, member: UUID) -> Self: ...
 
     def joined_with_transfer(
@@ -291,6 +293,8 @@ class PrivateConsumptionOfBasicServiceResult(
 class ProductiveConsumptionOfBasicServiceResult(
     QueryResult[records.ProductiveConsumptionOfBasicService], Protocol
 ):
+    def with_id(self, id_: UUID) -> Self: ...
+
     def where_consumer_is_company(self, company: UUID) -> Self: ...
 
     def joined_with_transfer(
@@ -606,6 +610,7 @@ class EmailUpdate(DatabaseUpdate, Protocol):
 class DatabaseGateway(Protocol):
     def create_private_consumption(
         self,
+        id: UUID,
         transfer_of_private_consumption: UUID,
         transfer_of_compensation: UUID | None,
         amount: int,
@@ -616,6 +621,7 @@ class DatabaseGateway(Protocol):
 
     def create_private_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,
@@ -627,6 +633,7 @@ class DatabaseGateway(Protocol):
 
     def create_productive_consumption(
         self,
+        id: UUID,
         plan: UUID,
         amount: int,
         transfer_of_productive_consumption: UUID,
@@ -637,6 +644,7 @@ class DatabaseGateway(Protocol):
 
     def create_productive_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,

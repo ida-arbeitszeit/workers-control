@@ -1,6 +1,10 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+from workers_control.db.repositories import ProductiveConsumptionOfBasicServiceResult
 
 from .base_test_case import ViewTestCase
+from .concurrency import first_lookup_by_id_finds_nothing
+from .hidden_inputs import find_hidden_input_values
 
 
 class AuthenticatedCompanyTests(ViewTestCase):
@@ -12,6 +16,16 @@ class AuthenticatedCompanyTests(ViewTestCase):
     def test_get_returns_200_status(self) -> None:
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
+
+    def test_each_get_renders_a_new_consumption_id(self) -> None:
+        first = find_hidden_input_values(
+            self.client.get(self.url).text, "consumption_id"
+        )
+        second = find_hidden_input_values(
+            self.client.get(self.url).text, "consumption_id"
+        )
+        assert len(first) == len(second) == 1
+        assert UUID(first[0]) != UUID(second[0])
 
     def test_get_with_invalid_basic_service_id_returns_error_status(self) -> None:
         response = self.client.get(f"{self.url}?basic_service_id=not_a_valid_uuid")
@@ -58,6 +72,7 @@ class AuthenticatedCompanyTests(ViewTestCase):
         response = self.client.post(
             self.url,
             data=dict(
+                consumption_id=str(uuid4()),
                 basic_service_id=uuid4(),
                 amount="abc",
             ),
@@ -69,6 +84,7 @@ class AuthenticatedCompanyTests(ViewTestCase):
         response = self.client.post(
             self.url,
             data=dict(
+                consumption_id=str(uuid4()),
                 basic_service_id=bs,
                 amount=2,
             ),
@@ -79,11 +95,31 @@ class AuthenticatedCompanyTests(ViewTestCase):
         response = self.client.post(
             self.url,
             data=dict(
+                consumption_id=str(uuid4()),
                 basic_service_id=uuid4(),
                 amount=2,
             ),
         )
         self.assertEqual(response.status_code, 404)
+
+    def test_that_concurrent_submission_of_same_form_is_redirected_and_registers_nothing(
+        self,
+    ) -> None:
+        data = dict(
+            consumption_id=str(uuid4()),
+            basic_service_id=str(self.basic_service_generator.create_basic_service()),
+            amount=2,
+        )
+        self.client.post(self.url, data=data)
+        with first_lookup_by_id_finds_nothing(
+            ProductiveConsumptionOfBasicServiceResult
+        ):
+            response = self.client.post(self.url, data=data)
+        self.assertEqual(response.status_code, 302)
+        assert (
+            len(self.database_gateway.get_productive_consumptions_of_basic_service())
+            == 1
+        )
 
 
 class AuthenticatedMemberTests(ViewTestCase):

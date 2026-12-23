@@ -15,6 +15,7 @@ from workers_control.core.transfers import TransferType
 
 class RejectionReason(Enum):
     basic_service_not_found = auto()
+    already_registered = auto()
 
 
 @dataclass
@@ -22,6 +23,7 @@ class Request:
     consumer: UUID
     basic_service: UUID
     amount: Decimal
+    consumption_id: UUID
 
 
 @dataclass
@@ -41,6 +43,12 @@ class RegisterProductiveConsumptionOfBasicServiceInteractor:
     social_accounting: SocialAccounting
 
     def execute(self, request: Request) -> Response:
+        if (
+            self.database_gateway.get_productive_consumptions_of_basic_service()
+            .with_id(request.consumption_id)
+            .first()
+        ):
+            return Response(rejection_reason=RejectionReason.already_registered)
         basic_service = (
             self.database_gateway.get_basic_services()
             .with_id(request.basic_service)
@@ -73,6 +81,7 @@ class RegisterProductiveConsumptionOfBasicServiceInteractor:
             type=TransferType.taxes,
         )
         self.database_gateway.create_productive_consumption_of_basic_service(
+            id=request.consumption_id,
             basic_service=basic_service.id,
             transfer_of_consumption=transfer_of_consumption.id,
             transfer_of_taxes=transfer_of_taxes.id,

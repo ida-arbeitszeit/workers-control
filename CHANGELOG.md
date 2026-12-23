@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - On the offers page, the second and later pages no longer leave out basic services when no search was submitted. Before, these pages could be empty.
+- Clicking "Register" twice on a consumption form no longer registers the consumption twice. A repeated submission of the same form shows a notice that the consumption has already been registered.
 
 ### Security
 

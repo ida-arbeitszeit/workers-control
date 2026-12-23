@@ -38,6 +38,13 @@ class RegisterPrivateConsumptionPresenter:
                 self.translator.gettext("Consumption successfully registered.")
             )
             return Redirect(url=self.url_index.get_my_private_consumptions_url())
+        if interactor_response.rejection_reason == RejectionReason.already_registered:
+            self.user_notifier.display_info(
+                self.translator.gettext(
+                    "This form was submitted more than once. Only the first submission was registered."
+                )
+            )
+            return Redirect(url=self.url_index.get_my_private_consumptions_url())
         form = self._create_form(request)
         status_code = 400
         if interactor_response.rejection_reason == RejectionReason.plan_inactive:
@@ -89,4 +96,5 @@ class RegisterPrivateConsumptionPresenter:
         return RegisterPrivateConsumptionForm(
             plan_id_value=request.get_form("plan_id") or "",
             amount_value=request.get_form("amount") or "",
+            consumption_id_value=request.get_form("consumption_id") or "",
         )

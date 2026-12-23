@@ -1,5 +1,5 @@
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from tests.datetime_service import datetime_utc
 from workers_control.core.interactors.get_company_summary import (
@@ -72,6 +72,7 @@ class InteractorTests(BaseTestCase):
                 plan=plan,
                 amount=1,
                 consumption_type=ConsumptionType.means_of_prod,
+                consumption_id=uuid4(),
             )
         )
         assert (

@@ -22,6 +22,7 @@ class RegisterProductiveConsumptionRequest:
     plan: UUID
     amount: int
     consumption_type: ConsumptionType
+    consumption_id: UUID
 
 
 @dataclass
@@ -33,6 +34,7 @@ class RegisterProductiveConsumptionResponse:
         plan_is_not_active = auto()
         consumer_is_planner = auto()
         plan_is_rejected = auto()
+        already_registered = auto()
 
     rejection_reason: Optional[RejectionReason]
 
@@ -51,6 +53,14 @@ class RegisterProductiveConsumptionInteractor:
     def execute(
         self, request: RegisterProductiveConsumptionRequest
     ) -> RegisterProductiveConsumptionResponse:
+        if (
+            self.database_gateway.get_productive_consumptions()
+            .with_id(request.consumption_id)
+            .first()
+        ):
+            return RegisterProductiveConsumptionResponse(
+                rejection_reason=RegisterProductiveConsumptionResponse.RejectionReason.already_registered
+            )
         validation = self._validate_request(request)
         if isinstance(
             validation, RegisterProductiveConsumptionResponse.RejectionReason
@@ -58,6 +68,7 @@ class RegisterProductiveConsumptionInteractor:
             return RegisterProductiveConsumptionResponse(rejection_reason=validation)
         plan, consumer, consumption_type = validation
         self._perform_registration_process(
+            consumption_id=request.consumption_id,
             consumer=consumer,
             plan=plan,
             consumed_amount=request.amount,
@@ -132,6 +143,7 @@ class RegisterProductiveConsumptionInteractor:
 
     def _perform_registration_process(
         self,
+        consumption_id: UUID,
         consumed_amount: int,
         consumption_type: ConsumptionType,
         consumer: Company,
@@ -154,6 +166,7 @@ class RegisterProductiveConsumptionInteractor:
             consumed_amount=consumed_amount,
         )
         self.database_gateway.create_productive_consumption(
+            id=consumption_id,
             plan=plan.id,
             amount=consumed_amount,
             transfer_of_productive_consumption=consumption_transfer.id,

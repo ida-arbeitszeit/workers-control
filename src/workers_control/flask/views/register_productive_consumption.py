@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import uuid4
 
 from flask import Response as FlaskResponse
 from flask import redirect, render_template, request
@@ -9,7 +10,7 @@ from workers_control.core.interactors.register_productive_consumption import (
 from workers_control.core.interactors.select_productive_consumption import (
     SelectProductiveConsumptionInteractor,
 )
-from workers_control.db import commit_changes
+from workers_control.db import commit_changes, retry_once_on_integrity_error
 from workers_control.flask.flask_request import FlaskRequest
 from workers_control.flask.forms import RegisterProductiveConsumptionForm
 from workers_control.flask.types import Response
@@ -59,6 +60,7 @@ class RegisterProductiveConsumptionView:
             type_of_consumption=(
                 "fixed" if view_model.is_consumption_of_fixed_means else "liquid"
             ),
+            consumption_id=str(uuid4()),
         )
         return FlaskResponse(
             render_template(
@@ -70,6 +72,7 @@ class RegisterProductiveConsumptionView:
             status=view_model.status_code,
         )
 
+    @retry_once_on_integrity_error
     @commit_changes
     def POST(self) -> Response:
         form = RegisterProductiveConsumptionForm(request.form)

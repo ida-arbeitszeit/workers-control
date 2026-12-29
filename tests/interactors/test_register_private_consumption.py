@@ -11,6 +11,7 @@ from workers_control.core.interactors import query_private_consumptions
 from workers_control.core.interactors.register_private_consumption import (
     RegisterPrivateConsumption,
     RegisterPrivateConsumptionRequest,
+    RegisterPrivateConsumptionResponse,
     RejectionReason,
 )
 from workers_control.core.records import PrivateConsumption, ProductionCosts, Transfer
@@ -272,7 +273,11 @@ class RegisterPrivateConsumptionTests(RegisterPrivateConsumptionBase):
         assert transfers[0].value == Decimal(0)
 
     def make_request(
-        self, plan: UUID, amount: int, consumer: Optional[UUID] = None
+        self,
+        plan: UUID,
+        amount: int,
+        consumer: Optional[UUID] = None,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterPrivateConsumptionRequest:
         if consumer is None:
             consumer = self.consumer
@@ -280,6 +285,7 @@ class RegisterPrivateConsumptionTests(RegisterPrivateConsumptionBase):
             consumer=consumer,
             plan=plan,
             amount=amount,
+            consumption_id=consumption_id or uuid4(),
         )
 
     def make_transfer_to_consumer_account(self, amount: Decimal) -> None:
@@ -575,3 +581,73 @@ class PrivateConsumptionRecordTests(RegisterPrivateConsumptionBase):
     def get_private_consumption_records(self) -> list[PrivateConsumption]:
         records = self.database_gateway.get_private_consumptions()
         return list(records)
+
+
+class RepeatedRegistrationTests(RegisterPrivateConsumptionBase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.consumer = self.member_generator.create_member()
+        self.plan = self.plan_generator.create_plan()
+
+    def test_that_consumption_record_has_the_requested_consumption_id(self) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        records = list(self.database_gateway.get_private_consumptions())
+        assert len(records) == 1
+        assert records[0].id == consumption_id
+
+    def test_that_second_registration_with_same_consumption_id_is_rejected(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        response = self.register(consumption_id)
+        assert not response.is_accepted
+        assert response.rejection_reason == RejectionReason.already_registered
+
+    def test_that_second_registration_with_same_consumption_id_creates_no_further_record(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        self.register(consumption_id)
+        assert len(self.database_gateway.get_private_consumptions()) == 1
+
+    def test_that_second_registration_with_same_consumption_id_creates_no_further_transfer(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        self.register(consumption_id)
+        assert len(self.get_private_consumption_transfers()) == 1
+
+    def test_that_consumer_is_charged_only_once_for_same_consumption_id(
+        self,
+    ) -> None:
+        consumption_id = uuid4()
+        self.register(consumption_id)
+        balance_after_first_registration = (
+            self.balance_checker.get_member_account_balance(self.consumer)
+        )
+        self.register(consumption_id)
+        assert (
+            self.balance_checker.get_member_account_balance(self.consumer)
+            == balance_after_first_registration
+        )
+
+    def test_that_registrations_with_different_consumption_ids_create_two_records(
+        self,
+    ) -> None:
+        self.register(uuid4())
+        self.register(uuid4())
+        assert len(self.database_gateway.get_private_consumptions()) == 2
+
+    def register(self, consumption_id: UUID) -> RegisterPrivateConsumptionResponse:
+        return self.register_private_consumption.register_private_consumption(
+            RegisterPrivateConsumptionRequest(
+                consumer=self.consumer,
+                plan=self.plan,
+                amount=1,
+                consumption_id=consumption_id,
+            )
+        )

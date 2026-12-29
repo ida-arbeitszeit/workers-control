@@ -75,6 +75,8 @@ class RegisterProductiveConsumptionForm(Protocol):
 
     def type_of_consumption_field(self) -> FormField[str]: ...
 
+    def consumption_id_field(self) -> FormField[str]: ...
+
 
 @dataclass(kw_only=True)
 class RegisterForm:
@@ -96,6 +98,7 @@ class RequestCoordinationTransferForm(Protocol):
 class RegisterPrivateConsumptionForm:
     plan_id_value: str
     amount_value: str
+    consumption_id_value: str
     plan_id_errors: list[str] = field(default_factory=list)
     amount_errors: list[str] = field(default_factory=list)
     general_errors: list[str] = field(default_factory=list)
@@ -105,6 +108,7 @@ class RegisterPrivateConsumptionForm:
 class RegisterPrivateConsumptionOfBasicServiceForm:
     basic_service_id_value: str
     amount_value: str
+    consumption_id_value: str
     basic_service_id_errors: list[str] = field(default_factory=list)
     amount_errors: list[str] = field(default_factory=list)
     general_errors: list[str] = field(default_factory=list)
@@ -114,6 +118,7 @@ class RegisterPrivateConsumptionOfBasicServiceForm:
 class RegisterProductiveConsumptionOfBasicServiceForm:
     basic_service_id_value: str
     amount_value: str
+    consumption_id_value: str
     basic_service_id_errors: list[str] = field(default_factory=list)
     amount_errors: list[str] = field(default_factory=list)
     general_errors: list[str] = field(default_factory=list)

@@ -1564,6 +1564,13 @@ class PrivateConsumptionResult(SqlQueryResult[records.PrivateConsumption]):
 class PrivateConsumptionOfBasicServiceResult(
     SqlQueryResult[records.PrivateConsumptionOfBasicService]
 ):
+    def with_id(self, id_: UUID) -> Self:
+        return self._with_modified_query(
+            lambda query: query.filter(
+                models.PrivateConsumptionOfBasicService.id == id_
+            )
+        )
+
     def where_consumer_is_member(self, member: UUID) -> Self:
         transfer = aliased(models.Transfer)
         account = aliased(models.Account)
@@ -1658,6 +1665,13 @@ class PrivateConsumptionOfBasicServiceResult(
 class ProductiveConsumptionOfBasicServiceResult(
     SqlQueryResult[records.ProductiveConsumptionOfBasicService]
 ):
+    def with_id(self, id_: UUID) -> Self:
+        return self._with_modified_query(
+            lambda query: query.filter(
+                models.ProductiveConsumptionOfBasicService.id == id_
+            )
+        )
+
     def where_consumer_is_company(self, company: UUID) -> Self:
         transfer = aliased(models.Transfer)
         account = aliased(models.Account)
@@ -2581,12 +2595,14 @@ class DatabaseGatewayImpl:
 
     def create_productive_consumption(
         self,
+        id: UUID,
         transfer_of_productive_consumption: UUID,
         transfer_of_compensation: UUID | None,
         amount: int,
         plan: UUID,
     ) -> records.ProductiveConsumption:
         orm = models.ProductiveConsumption(
+            id=id,
             plan_id=plan,
             transfer_of_productive_consumption=transfer_of_productive_consumption,
             transfer_of_compensation=transfer_of_compensation,
@@ -2619,12 +2635,13 @@ class DatabaseGatewayImpl:
 
     def create_productive_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,
     ) -> records.ProductiveConsumptionOfBasicService:
         orm = models.ProductiveConsumptionOfBasicService(
-            id=uuid4(),
+            id=id,
             basic_service=basic_service,
             transfer_of_consumption=transfer_of_consumption,
             transfer_of_taxes=transfer_of_taxes,
@@ -2655,13 +2672,14 @@ class DatabaseGatewayImpl:
 
     def create_private_consumption(
         self,
+        id: UUID,
         transfer_of_private_consumption: UUID,
         transfer_of_compensation: UUID | None,
         amount: int,
         plan: UUID,
     ) -> records.PrivateConsumption:
         orm = models.PrivateConsumption(
-            id=uuid4(),
+            id=id,
             plan_id=plan,
             transfer_of_private_consumption=transfer_of_private_consumption,
             transfer_of_compensation=transfer_of_compensation,
@@ -2680,12 +2698,13 @@ class DatabaseGatewayImpl:
 
     def create_private_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,
     ) -> records.PrivateConsumptionOfBasicService:
         orm = models.PrivateConsumptionOfBasicService(
-            id=uuid4(),
+            id=id,
             basic_service=basic_service,
             transfer_of_consumption=transfer_of_consumption,
             transfer_of_taxes=transfer_of_taxes,

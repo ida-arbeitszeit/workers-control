@@ -36,10 +36,17 @@ class LoginForm:
 
 
 class RegisterProductiveConsumptionFakeForm:
-    def __init__(self, amount: str, plan_id: str, type_of_consumption: str) -> None:
+    def __init__(
+        self,
+        amount: str,
+        plan_id: str,
+        type_of_consumption: str,
+        consumption_id: str,
+    ) -> None:
         self._amount_field = FormFieldImpl(value=amount)
         self._plan_id_field = FormFieldImpl(value=plan_id)
         self._type_of_consumption_field = FormFieldImpl(value=type_of_consumption)
+        self._consumption_id_field = FormFieldImpl(value=consumption_id)
 
     def amount_field(self) -> FormFieldImpl[str]:
         return self._amount_field
@@ -49,6 +56,9 @@ class RegisterProductiveConsumptionFakeForm:
 
     def type_of_consumption_field(self) -> FormFieldImpl[str]:
         return self._type_of_consumption_field
+
+    def consumption_id_field(self) -> FormFieldImpl[str]:
+        return self._consumption_id_field
 
 
 class FormFieldImpl(Generic[T]):

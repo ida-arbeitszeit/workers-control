@@ -140,12 +140,44 @@ class AuthenticatedCompanyTests(BaseTestCase):
             [self.translator.gettext("This field is required.")],
         )
 
+    def test_successfull_interactor_request_has_correct_consumption_id(
+        self,
+    ) -> None:
+        expected_consumption_id = uuid4()
+        output = self.controller.process_input_data(
+            self.get_fake_form(consumption_id=str(expected_consumption_id))
+        )
+        self.assertEqual(output.consumption_id, expected_consumption_id)
+
+    def test_error_is_raised_if_consumption_id_field_is_empty(self) -> None:
+        with self.assertRaises(self.controller.FormError):
+            self.controller.process_input_data(self.get_fake_form(consumption_id=""))
+
+    def test_correct_error_message_returned_when_consumption_id_is_invalid_uuid(
+        self,
+    ) -> None:
+        form = self.get_fake_form(consumption_id="not-a-uuid")
+        with self.assertRaises(self.controller.FormError):
+            self.controller.process_input_data(form)
+        self.assertEqual(
+            form.consumption_id_field().errors,
+            [
+                self.translator.gettext(
+                    "The form could not be processed. Please submit it again."
+                )
+            ],
+        )
+
     def get_fake_form(
         self,
         amount: str = "10",
         plan_id: str = str(uuid4()),
         type_of_consumption: str = "fixed",
+        consumption_id: str | None = None,
     ) -> RegisterProductiveConsumptionFakeForm:
         return RegisterProductiveConsumptionFakeForm(
-            amount=amount, plan_id=plan_id, type_of_consumption=type_of_consumption
+            amount=amount,
+            plan_id=plan_id,
+            type_of_consumption=type_of_consumption,
+            consumption_id=str(uuid4()) if consumption_id is None else consumption_id,
         )

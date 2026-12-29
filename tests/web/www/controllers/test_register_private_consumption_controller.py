@@ -1,5 +1,5 @@
 from typing import Optional
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from parameterized import parameterized
 
@@ -153,12 +153,53 @@ class RegisterPrivateConsumptionControllerTests(BaseTestCase):
         assert isinstance(result, Redirect)
         assert result.url == self.url_index.get_member_login_url()
 
+    def test_correct_consumption_id_is_returned(self) -> None:
+        consumption_id = uuid4()
+        result = self._process_form(consumption_id=str(consumption_id))
+        assert isinstance(result, RegisterPrivateConsumptionRequest)
+        assert result.consumption_id == consumption_id
+
+    @parameterized.expand(
+        [
+            ("",),
+            ("not-a-uuid",),
+        ]
+    )
+    def test_general_error_is_returned_when_consumption_id_is_invalid(
+        self, consumption_id: str
+    ) -> None:
+        result = self._process_form(consumption_id=consumption_id)
+        assert isinstance(result, FormError)
+        assert result.form.general_errors == [
+            self.translator.gettext(
+                "The form could not be processed. Please submit it again."
+            )
+        ]
+
+    def test_form_with_errors_keeps_valid_consumption_id(self) -> None:
+        consumption_id = uuid4()
+        result = self._process_form(amount="", consumption_id=str(consumption_id))
+        assert isinstance(result, FormError)
+        assert result.form.consumption_id_value == str(consumption_id)
+
+    def test_form_with_errors_gets_new_valid_consumption_id_when_submitted_one_is_invalid(
+        self,
+    ) -> None:
+        result = self._process_form(consumption_id="not-a-uuid")
+        assert isinstance(result, FormError)
+        assert UUID(result.form.consumption_id_value)
+
     def _process_form(
         self,
         plan_id: Optional[str] = None,
         amount: Optional[str] = None,
+        consumption_id: Optional[str] = None,
     ) -> ViewModel:
         request = FakeRequest()
+        request.set_form(
+            "consumption_id",
+            str(uuid4()) if consumption_id is None else consumption_id,
+        )
         if plan_id is None:
             request.set_form("plan_id", str(uuid4()))
         else:

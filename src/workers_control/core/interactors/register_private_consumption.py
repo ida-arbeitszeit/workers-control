@@ -22,6 +22,7 @@ class RejectionReason(Enum):
     plan_not_found = auto()
     insufficient_balance = auto()
     consumer_does_not_exist = auto()
+    already_registered = auto()
 
 
 @dataclass
@@ -29,6 +30,7 @@ class RegisterPrivateConsumptionRequest:
     consumer: UUID
     plan: UUID
     amount: int
+    consumption_id: UUID
 
 
 @dataclass
@@ -51,6 +53,14 @@ class RegisterPrivateConsumption:
     def register_private_consumption(
         self, request: RegisterPrivateConsumptionRequest
     ) -> RegisterPrivateConsumptionResponse:
+        if (
+            self.database_gateway.get_private_consumptions()
+            .with_id(request.consumption_id)
+            .first()
+        ):
+            return RegisterPrivateConsumptionResponse(
+                rejection_reason=RejectionReason.already_registered
+            )
         plan_and_planner = self._get_plan_and_planner(request)
         if isinstance(plan_and_planner, RejectionReason):
             return RegisterPrivateConsumptionResponse(rejection_reason=plan_and_planner)
@@ -76,6 +86,7 @@ class RegisterPrivateConsumption:
             consumed_amount=request.amount,
         )
         self.database_gateway.create_private_consumption(
+            id=request.consumption_id,
             amount=request.amount,
             plan=plan.id,
             transfer_of_private_consumption=consumption_transfer.id,

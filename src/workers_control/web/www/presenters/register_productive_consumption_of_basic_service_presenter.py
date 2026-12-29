@@ -37,6 +37,16 @@ class RegisterProductiveConsumptionOfBasicServicePresenter:
                 self.translator.gettext("Successfully registered.")
             )
             return Redirect(url=self.url_index.get_company_consumptions_url())
+        if (
+            interactor_response.rejection_reason
+            == register_productive_consumption_of_basic_service.RejectionReason.already_registered
+        ):
+            self.user_notifier.display_info(
+                self.translator.gettext(
+                    "This form was submitted more than once. Only the first submission was registered."
+                )
+            )
+            return Redirect(url=self.url_index.get_company_consumptions_url())
         form = self._create_form(request)
         status_code = 400
         if (
@@ -69,4 +79,5 @@ class RegisterProductiveConsumptionOfBasicServicePresenter:
         return RegisterProductiveConsumptionOfBasicServiceForm(
             basic_service_id_value=request.get_form("basic_service_id") or "",
             amount_value=request.get_form("amount") or "",
+            consumption_id_value=request.get_form("consumption_id") or "",
         )

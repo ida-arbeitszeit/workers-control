@@ -382,12 +382,14 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         plan: Optional[UUID] = None,
         amount: int = 1,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterProductiveConsumptionResponse:
         return self._create_productive_consumption(
             consumption_type=records.ConsumptionType.raw_materials,
             consumer=consumer,
             plan=plan,
             amount=amount,
+            consumption_id=consumption_id,
         )
 
     def create_fixed_means_consumption(
@@ -396,12 +398,14 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         plan: Optional[UUID] = None,
         amount: int = 1,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterProductiveConsumptionResponse:
         return self._create_productive_consumption(
             consumption_type=records.ConsumptionType.means_of_prod,
             consumer=consumer,
             plan=plan,
             amount=amount,
+            consumption_id=consumption_id,
         )
 
     def _create_productive_consumption(
@@ -411,6 +415,7 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         plan: Optional[UUID] = None,
         amount: int = 1,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterProductiveConsumptionResponse:
         if consumer is None:
             consumer = self.company_generator.create_company()
@@ -421,6 +426,7 @@ class ConsumptionGenerator:
             plan=plan,
             amount=amount,
             consumption_type=consumption_type,
+            consumption_id=consumption_id or uuid4(),
         )
         response = self.register_productive_consumption.execute(request)
         if response.is_rejected:
@@ -433,6 +439,7 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         amount: int = 1,
         plan: Optional[UUID] = None,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterPrivateConsumptionResponse:
         if consumer is None:
             consumer = self.member_generator.create_member()
@@ -442,6 +449,7 @@ class ConsumptionGenerator:
             amount=amount,
             plan=plan,
             consumer=consumer,
+            consumption_id=consumption_id or uuid4(),
         )
         response = (
             self.register_private_consumption_interactor.register_private_consumption(
@@ -458,13 +466,17 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         amount: Decimal = Decimal(1),
         basic_service: Optional[UUID] = None,
+        consumption_id: Optional[UUID] = None,
     ) -> RegisterPrivateConsumptionOfBasicServiceResponse:
         if consumer is None:
             consumer = self.member_generator.create_member()
         if basic_service is None:
             basic_service = self.basic_service_generator.create_basic_service()
         request = RegisterPrivateConsumptionOfBasicServiceRequest(
-            amount=amount, basic_service=basic_service, consumer=consumer
+            amount=amount,
+            basic_service=basic_service,
+            consumer=consumer,
+            consumption_id=consumption_id or uuid4(),
         )
         response = self.register_basic_service_interactor.execute(request)
         if not response.is_accepted:
@@ -477,13 +489,17 @@ class ConsumptionGenerator:
         consumer: Optional[UUID] = None,
         amount: Decimal = Decimal(1),
         basic_service: Optional[UUID] = None,
+        consumption_id: Optional[UUID] = None,
     ) -> register_productive_consumption_of_basic_service.Response:
         if consumer is None:
             consumer = self.company_generator.create_company()
         if basic_service is None:
             basic_service = self.basic_service_generator.create_basic_service()
         request = register_productive_consumption_of_basic_service.Request(
-            amount=amount, basic_service=basic_service, consumer=consumer
+            amount=amount,
+            basic_service=basic_service,
+            consumer=consumer,
+            consumption_id=consumption_id or uuid4(),
         )
         response = self.register_productive_basic_service_interactor.execute(request)
         if not response.is_accepted:

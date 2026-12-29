@@ -23,6 +23,7 @@
                 </ul>
                 {% endif %}
                 <form method="post">
+                    <input type="hidden" name="consumption_id" value="{{ form.consumption_id_value }}">
                     <div class="field">
                         <label class="label">{{ gettext("Basic service ID") }}</label>
                         <div class="control">

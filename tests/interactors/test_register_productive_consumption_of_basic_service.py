@@ -137,11 +137,81 @@ class RegisterProductiveConsumptionOfBasicServiceTests(BaseTestCase):
         self.interactor.execute(self.make_request(uuid4()))
         assert not self.get_tax_transfers()
 
+    def test_consumption_record_has_the_requested_consumption_id(self) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        consumption_id = uuid4()
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        records = list(
+            self.database_gateway.get_productive_consumptions_of_basic_service()
+        )
+        assert len(records) == 1
+        assert records[0].id == consumption_id
+
+    def test_second_registration_with_same_consumption_id_is_rejected(self) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        consumption_id = uuid4()
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        response = self.interactor.execute(
+            self.make_request(bs, consumption_id=consumption_id)
+        )
+        assert not response.is_accepted
+        assert (
+            response.rejection_reason
+            == register_productive_consumption_of_basic_service.RejectionReason.already_registered
+        )
+
+    def test_second_registration_with_same_consumption_id_creates_no_further_record(
+        self,
+    ) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        consumption_id = uuid4()
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        assert (
+            len(self.database_gateway.get_productive_consumptions_of_basic_service())
+            == 1
+        )
+
+    def test_second_registration_with_same_consumption_id_creates_no_further_transfers(
+        self,
+    ) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        consumption_id = uuid4()
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        assert len(self.get_basic_service_consumption_transfers()) == 1
+        assert len(self.get_tax_transfers()) == 1
+
+    def test_consumer_is_charged_only_once_for_same_consumption_id(self) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        consumption_id = uuid4()
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        balance_after_first_registration = (
+            self.balance_checker.get_company_account_balances(self.consumer).r_account
+        )
+        self.interactor.execute(self.make_request(bs, consumption_id=consumption_id))
+        assert (
+            self.balance_checker.get_company_account_balances(self.consumer).r_account
+            == balance_after_first_registration
+        )
+
+    def test_registrations_with_different_consumption_ids_create_two_records(
+        self,
+    ) -> None:
+        bs = self.basic_service_generator.create_basic_service()
+        self.interactor.execute(self.make_request(bs))
+        self.interactor.execute(self.make_request(bs))
+        assert (
+            len(self.database_gateway.get_productive_consumptions_of_basic_service())
+            == 2
+        )
+
     def make_request(
         self,
         basic_service: UUID,
         amount: Decimal = Decimal("1"),
         consumer: UUID | None = None,
+        consumption_id: UUID | None = None,
     ) -> register_productive_consumption_of_basic_service.Request:
         if consumer is None:
             consumer = self.consumer
@@ -149,6 +219,7 @@ class RegisterProductiveConsumptionOfBasicServiceTests(BaseTestCase):
             consumer=consumer,
             basic_service=basic_service,
             amount=amount,
+            consumption_id=consumption_id or uuid4(),
         )
 
     def get_basic_service_consumption_transfers(self) -> list[Transfer]:

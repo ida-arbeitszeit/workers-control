@@ -17,6 +17,15 @@ class ProductiveConsumptionResultTests(DatabaseTestCase):
         self.consumption_generator.create_resource_consumption_by_company()
         assert self.database_gateway.get_productive_consumptions()
 
+    def test_that_consumption_is_created_with_the_given_id(self) -> None:
+        consumption_id = uuid4()
+        self.consumption_generator.create_resource_consumption_by_company(
+            consumption_id=consumption_id
+        )
+        consumption = self.database_gateway.get_productive_consumptions().first()
+        assert consumption
+        assert consumption.id == consumption_id
+
     def test_that_retrieved_consumption_contains_specified_plan_id(self) -> None:
         plan = self.plan_generator.create_plan()
         self.consumption_generator.create_resource_consumption_by_company(plan=plan)

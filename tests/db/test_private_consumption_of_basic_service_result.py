@@ -1,4 +1,5 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from tests.control_thresholds import ControlThresholdsTestImpl
 from tests.db.base_test_case import DatabaseTestCase
@@ -52,6 +53,29 @@ class PrivateConsumptionOfBasicServiceTests(DatabaseTestCase):
             consumption_1.transfer_of_consumption
             != consumption_2.transfer_of_consumption
         )
+
+    def test_that_consumption_is_created_with_the_given_id(self) -> None:
+        consumption_id = uuid4()
+        self.consumption_generator.create_private_consumption_of_basic_service(
+            consumption_id=consumption_id
+        )
+        consumption = (
+            self.database_gateway.get_private_consumptions_of_basic_service().first()
+        )
+        assert consumption
+        assert consumption.id == consumption_id
+
+    def test_can_filter_consumptions_by_id(self) -> None:
+        consumption_id = uuid4()
+        self.consumption_generator.create_private_consumption_of_basic_service(
+            consumption_id=consumption_id
+        )
+        self.consumption_generator.create_private_consumption_of_basic_service()
+        consumptions = self.database_gateway.get_private_consumptions_of_basic_service()
+        filtered = list(consumptions.with_id(consumption_id))
+        assert len(filtered) == 1
+        assert filtered[0].id == consumption_id
+        assert not consumptions.with_id(uuid4())
 
     def test_can_filter_consumptions_by_consumer(self) -> None:
         member = self.member_generator.create_member()

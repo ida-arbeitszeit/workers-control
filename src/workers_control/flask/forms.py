@@ -4,6 +4,7 @@ from wtforms import (
     BooleanField,
     Field,
     Form,
+    HiddenField,
     PasswordField,
     SelectField,
     StringField,
@@ -178,9 +179,22 @@ class RegisterProductiveConsumptionForm(Form):
         choices=choices,
         validators=[validators.DataRequired()],
     )
+    consumption_id = HiddenField(
+        trans.lazy_gettext("Form"),
+        validators=[
+            validators.InputRequired(
+                message=trans.lazy_gettext(
+                    "The form could not be processed. Please submit it again."
+                )
+            ),
+        ],
+    )
 
     def amount_field(self) -> WtFormField[str]:
         return WtFormField(self.amount)
+
+    def consumption_id_field(self) -> WtFormField[str]:
+        return WtFormField(self.consumption_id)
 
     def plan_id_field(self) -> WtFormField[str]:
         return WtFormField(self.plan_id)

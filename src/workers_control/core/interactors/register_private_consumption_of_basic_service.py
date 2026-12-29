@@ -19,6 +19,7 @@ class RejectionReason(Enum):
     consumer_does_not_exist = auto()
     insufficient_balance = auto()
     consumer_is_provider = auto()
+    already_registered = auto()
 
 
 @dataclass
@@ -26,6 +27,7 @@ class RegisterPrivateConsumptionOfBasicServiceRequest:
     consumer: UUID
     basic_service: UUID
     amount: Decimal
+    consumption_id: UUID
 
 
 @dataclass
@@ -48,6 +50,14 @@ class RegisterPrivateConsumptionOfBasicServiceInteractor:
     def execute(
         self, request: RegisterPrivateConsumptionOfBasicServiceRequest
     ) -> RegisterPrivateConsumptionOfBasicServiceResponse:
+        if (
+            self.database_gateway.get_private_consumptions_of_basic_service()
+            .with_id(request.consumption_id)
+            .first()
+        ):
+            return RegisterPrivateConsumptionOfBasicServiceResponse(
+                rejection_reason=RejectionReason.already_registered
+            )
         basic_service = (
             self.database_gateway.get_basic_services()
             .with_id(request.basic_service)
@@ -91,6 +101,7 @@ class RegisterPrivateConsumptionOfBasicServiceInteractor:
             type=TransferType.taxes,
         )
         self.database_gateway.create_private_consumption_of_basic_service(
+            id=request.consumption_id,
             basic_service=basic_service.id,
             transfer_of_consumption=transfer_of_consumption.id,
             transfer_of_taxes=transfer_of_taxes.id,

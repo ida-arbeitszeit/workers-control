@@ -1153,6 +1153,9 @@ class PrivateConsumptionResult(QueryResultImpl[records.PrivateConsumption]):
 class PrivateConsumptionOfBasicServiceResult(
     QueryResultImpl[records.PrivateConsumptionOfBasicService]
 ):
+    def with_id(self, id_: UUID) -> Self:
+        return self._filter_elements(lambda consumption: consumption.id == id_)
+
     def where_consumer_is_member(self, member: UUID) -> Self:
         def filtered_items() -> Iterator[records.PrivateConsumptionOfBasicService]:
             member_account = self.database.members[member].account
@@ -1210,6 +1213,9 @@ class PrivateConsumptionOfBasicServiceResult(
 class ProductiveConsumptionOfBasicServiceResult(
     QueryResultImpl[records.ProductiveConsumptionOfBasicService]
 ):
+    def with_id(self, id_: UUID) -> Self:
+        return self._filter_elements(lambda consumption: consumption.id == id_)
+
     def where_consumer_is_company(self, company: UUID) -> Self:
         def filtered_items() -> Iterator[records.ProductiveConsumptionOfBasicService]:
             company_record = self.database.get_company_by_id(company)
@@ -2111,13 +2117,14 @@ class MockDatabase:
 
     def create_private_consumption(
         self,
+        id: UUID,
         transfer_of_private_consumption: UUID,
         transfer_of_compensation: Optional[UUID],
         amount: int,
         plan: UUID,
     ) -> records.PrivateConsumption:
         consumption = records.PrivateConsumption(
-            id=uuid4(),
+            id=id,
             plan_id=plan,
             amount=amount,
             transfer_of_private_consumption=transfer_of_private_consumption,
@@ -2134,12 +2141,13 @@ class MockDatabase:
 
     def create_private_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,
     ) -> records.PrivateConsumptionOfBasicService:
         consumption = records.PrivateConsumptionOfBasicService(
-            id=uuid4(),
+            id=id,
             basic_service=basic_service,
             transfer_of_consumption=transfer_of_consumption,
             transfer_of_taxes=transfer_of_taxes,
@@ -2157,13 +2165,14 @@ class MockDatabase:
 
     def create_productive_consumption(
         self,
+        id: UUID,
         plan: UUID,
         amount: int,
         transfer_of_productive_consumption: UUID,
         transfer_of_compensation: UUID | None,
     ) -> records.ProductiveConsumption:
         consumption = records.ProductiveConsumption(
-            id=uuid4(),
+            id=id,
             amount=amount,
             plan_id=plan,
             transfer_of_productive_consumption=transfer_of_productive_consumption,
@@ -2179,12 +2188,13 @@ class MockDatabase:
 
     def create_productive_consumption_of_basic_service(
         self,
+        id: UUID,
         basic_service: UUID,
         transfer_of_consumption: UUID,
         transfer_of_taxes: UUID,
     ) -> records.ProductiveConsumptionOfBasicService:
         consumption = records.ProductiveConsumptionOfBasicService(
-            id=uuid4(),
+            id=id,
             basic_service=basic_service,
             transfer_of_consumption=transfer_of_consumption,
             transfer_of_taxes=transfer_of_taxes,

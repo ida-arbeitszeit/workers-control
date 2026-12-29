@@ -1,5 +1,5 @@
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from parameterized import parameterized
 
@@ -81,6 +81,7 @@ class InteractorTests(BaseTestCase):
                 plan=plan_id,
                 amount=1,
                 consumption_type=ConsumptionType.means_of_prod,
+                consumption_id=uuid4(),
             )
         )
         self.assertFalse(consumption_response.is_rejected)

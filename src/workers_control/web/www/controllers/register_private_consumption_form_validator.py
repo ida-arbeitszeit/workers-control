@@ -21,6 +21,16 @@ class RegisterPrivateConsumptionFormValidator:
         else:
             return [self.translator.gettext("Plan ID is invalid.")]
 
+    def validate_consumption_id_string(self, text: str) -> ValidatorResult[UUID]:
+        try:
+            return UUID(text)
+        except ValueError:
+            return [
+                self.translator.gettext(
+                    "The form could not be processed. Please submit it again."
+                )
+            ]
+
     def validate_amount_string(self, text: str) -> ValidatorResult[int]:
         if text:
             try:

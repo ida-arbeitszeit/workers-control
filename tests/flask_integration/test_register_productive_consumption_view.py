@@ -1,6 +1,10 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+from workers_control.db.repositories import ProductiveConsumptionResult
 
 from .base_test_case import ViewTestCase
+from .concurrency import first_lookup_by_id_finds_nothing
+from .hidden_inputs import find_hidden_input_values
 
 
 class CompanyGetTests(ViewTestCase):
@@ -65,6 +69,16 @@ class CompanyGetTests(ViewTestCase):
         assert '<form method="post"' in response.text
         assert '<form method="get"' not in response.text
 
+    def test_each_get_with_plan_id_renders_a_new_consumption_id(self) -> None:
+        url = (
+            "/company/register_productive_consumption"
+            f"?plan_id={self.plan_generator.create_plan()}"
+        )
+        first = find_hidden_input_values(self.client.get(url).text, "consumption_id")
+        second = find_hidden_input_values(self.client.get(url).text, "consumption_id")
+        assert len(first) == len(second) == 1
+        assert UUID(first[0]) != UUID(second[0])
+
     def test_that_plan_info_is_present_in_response_html_if_valid_plan_id_is_given_via_url(
         self,
     ) -> None:
@@ -114,7 +128,12 @@ class CompanyPostTests(ViewTestCase):
     ) -> None:
         response = self.client.post(
             "/company/register_productive_consumption",
-            data=dict(plan_id=str(uuid4()), amount=3, type_of_consumption="fixed"),
+            data=dict(
+                plan_id=str(uuid4()),
+                amount=3,
+                type_of_consumption="fixed",
+                consumption_id=str(uuid4()),
+            ),
         )
         self.assertEqual(response.status_code, 400)
 
@@ -124,7 +143,10 @@ class CompanyPostTests(ViewTestCase):
         response = self.client.post(
             "/company/register_productive_consumption",
             data=dict(
-                plan_id=self.create_plan(), amount=3, type_of_consumption="unknown"
+                plan_id=self.create_plan(),
+                amount=3,
+                type_of_consumption="unknown",
+                consumption_id=str(uuid4()),
             ),
         )
         self.assertEqual(response.status_code, 400)
@@ -134,7 +156,9 @@ class CompanyPostTests(ViewTestCase):
     ) -> None:
         response = self.client.post(
             "/company/register_productive_consumption",
-            data=dict(plan_id=self.create_plan(), amount=3),
+            data=dict(
+                plan_id=self.create_plan(), amount=3, consumption_id=str(uuid4())
+            ),
         )
         self.assertEqual(response.status_code, 400)
 
@@ -144,10 +168,30 @@ class CompanyPostTests(ViewTestCase):
         response = self.client.post(
             "/company/register_productive_consumption",
             data=dict(
-                plan_id=self.create_plan(), amount=3, type_of_consumption="fixed"
+                plan_id=self.create_plan(),
+                amount=3,
+                type_of_consumption="fixed",
+                consumption_id=str(uuid4()),
             ),
         )
         self.assertEqual(response.status_code, 302)
+
+    def test_that_concurrent_submission_of_same_form_is_redirected_and_registers_nothing(
+        self,
+    ) -> None:
+        data = dict(
+            consumption_id=str(uuid4()),
+            plan_id=str(self.plan_generator.create_plan()),
+            amount=2,
+            type_of_consumption="fixed",
+        )
+        self.client.post("/company/register_productive_consumption", data=data)
+        with first_lookup_by_id_finds_nothing(ProductiveConsumptionResult):
+            response = self.client.post(
+                "/company/register_productive_consumption", data=data
+            )
+        self.assertEqual(response.status_code, 302)
+        assert len(self.database_gateway.get_productive_consumptions()) == 1
 
     def create_plan(self) -> str:
         return str(self.plan_generator.create_plan())

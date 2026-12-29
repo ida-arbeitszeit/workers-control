@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import uuid4
 
 from flask import Response as FlaskResponse
 from flask import redirect, render_template
@@ -12,7 +13,7 @@ from workers_control.core.interactors.register_productive_consumption_of_basic_s
 from workers_control.core.interactors.select_productive_consumption_of_basic_service import (
     SelectProductiveConsumptionOfBasicServiceInteractor,
 )
-from workers_control.db import commit_changes
+from workers_control.db import commit_changes, retry_once_on_integrity_error
 from workers_control.flask.flask_request import FlaskRequest
 from workers_control.flask.types import Response
 from workers_control.web.forms import RegisterProductiveConsumptionOfBasicServiceForm
@@ -51,7 +52,9 @@ class RegisterProductiveConsumptionOfBasicServiceView:
             return FlaskResponse(
                 self._render_template(
                     form=RegisterProductiveConsumptionOfBasicServiceForm(
-                        basic_service_id_value="", amount_value=""
+                        basic_service_id_value="",
+                        amount_value="",
+                        consumption_id_value=str(uuid4()),
                     )
                 ),
                 status=400,
@@ -63,12 +66,14 @@ class RegisterProductiveConsumptionOfBasicServiceView:
             amount_value=(
                 str(view_model.amount) if view_model.amount is not None else ""
             ),
+            consumption_id_value=str(uuid4()),
         )
         return FlaskResponse(
             self._render_template(form=form, view_model=view_model),
             status=view_model.status_code,
         )
 
+    @retry_once_on_integrity_error
     @commit_changes
     def POST(self) -> Response:
         match self.register_controller.import_form_data(FlaskRequest()):

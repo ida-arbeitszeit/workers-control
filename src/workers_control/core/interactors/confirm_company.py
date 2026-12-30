@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
-from uuid import UUID
 
 from workers_control.core.datetime_service import DatetimeService
 from workers_control.core.repositories import DatabaseGateway
@@ -17,7 +15,6 @@ class ConfirmCompanyInteractor:
     @dataclass
     class Response:
         is_confirmed: bool
-        user_id: Optional[UUID]
 
     database: DatabaseGateway
     datetime_service: DatetimeService
@@ -30,15 +27,12 @@ class ConfirmCompanyInteractor:
             .first()
         )
         if not record:
-            return self.Response(
-                user_id=None,
-                is_confirmed=False,
-            )
-        company, email = record
+            return self.Response(is_confirmed=False)
+        _, email = record
         if email.confirmed_on is None:
             self.database.get_email_addresses().with_address(
                 request.email_address
             ).update().set_confirmation_timestamp(self.datetime_service.now()).perform()
-            return self.Response(is_confirmed=True, user_id=company.id)
+            return self.Response(is_confirmed=True)
         else:
-            return self.Response(is_confirmed=False, user_id=None)
+            return self.Response(is_confirmed=False)

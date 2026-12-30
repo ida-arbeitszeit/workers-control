@@ -18,14 +18,13 @@ class InteractorTests(BaseTestCase):
 
     def test_can_confirm_previously_registered_company(self) -> None:
         expected_email_address = "test@cp.org"
-        company = self.company_generator.create_company(
+        self.company_generator.create_company(
             confirmed=False, email=expected_email_address
         )
         response = self.interactor.confirm_company(
             request=Interactor.Request(email_address=expected_email_address)
         )
         assert response.is_confirmed
-        assert response.user_id == company
 
     def test_cannot_confirm_company_twice(
         self,

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Links from other websites can no longer sign users out. Opening a login or signup page, or a page meant for another kind of account, no longer ends the current session. Only the "Sign out" button signs users out.
+- Opening a company's confirmation link no longer logs that company in.
 
 ## [0.3.0] - 2026-11-28
 

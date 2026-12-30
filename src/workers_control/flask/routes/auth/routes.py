@@ -132,7 +132,6 @@ class signup_company(SignupCompanyView): ...
 def confirm_email_company(
     token: str,
     confirm_company_interactor: ConfirmCompanyInteractor,
-    session: FlaskSession,
     controller: ConfirmCompanyController,
     translator: Translator,
 ) -> Response:
@@ -142,8 +141,6 @@ def confirm_email_company(
             request=interactor_request
         )
         if response.is_confirmed:
-            assert response.user_id
-            session.login_company(response.user_id)
             flash(translator.gettext("The account has been confirmed. Thank you!"))
             return redirect(url_for("auth.login_company"))
     flash(translator.gettext("The confirmation link is invalid or has expired."))

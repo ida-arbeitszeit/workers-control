@@ -20,7 +20,6 @@ mkShell (
         isort
         mypy
         packaging
-        pip
         psycopg2
         types-setuptools
       ])

@@ -41,10 +41,10 @@ jobs:
       with:
         name: arbeitszeit-2
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN_2 }}'
-    - run: nix develop --command alembic -x db_url=postgresql://postgres:postgres@localhost:5432/postgres upgrade head
+    - run: nix develop --command alembic -x db_url=postgresql+psycopg://postgres:postgres@localhost:5432/postgres upgrade head
       env:
         ALEMBIC_CONFIG: tests/flask_integration/alembic.ini
-    - run: nix develop --command alembic -x db_url=postgresql://postgres:postgres@localhost:5432/postgres check
+    - run: nix develop --command alembic -x db_url=postgresql+psycopg://postgres:postgres@localhost:5432/postgres check
       env:
         ALEMBIC_CONFIG: tests/flask_integration/alembic.ini
     services:
@@ -82,7 +82,7 @@ jobs:
         pytest
         deactivate
       env:
-        WOCO_TEST_DB: postgresql://postgres:postgres@localhost:5432/postgres
+        WOCO_TEST_DB: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
     - name: Try build developer documentation
       run: |
         . ./venv/bin/activate

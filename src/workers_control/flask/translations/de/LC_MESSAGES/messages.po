@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Arbeitszeitapp\n"
 "Report-Msgid-Bugs-To: community-arbeitszeitapp@systemli.org\n"
-"POT-Creation-Date: 2026-11-28 23:04+0100\n"
+"POT-Creation-Date: 2026-12-30 12:36+0100\n"
 "PO-Revision-Date: 2024-03-11 22:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -760,6 +760,12 @@ msgstr "Ablehnen"
 msgid "Delete"
 msgstr "Löschen"
 
+#: src/workers_control/flask/templates/user/account_details.html
+#: src/workers_control/flask/templates/user/delete_account.html
+#: src/workers_control/web/www/presenters/delete_account_presenter.py
+msgid "Delete account"
+msgstr "Konto löschen"
+
 #: src/workers_control/flask/templates/member/basic_services.html
 msgid "Delete basic service"
 msgstr "Basis-Dienstleistung löschen"
@@ -767,6 +773,14 @@ msgstr "Basis-Dienstleistung löschen"
 #: src/workers_control/flask/templates/company/my_plans.html
 msgid "Delete plan"
 msgstr "Plan löschen"
+
+#: src/workers_control/flask/templates/user/delete_account.html
+msgid ""
+"Deleting your account is not implemented yet, we are working on it. "
+"However, you can already change your name and email address."
+msgstr ""
+"Das Löschen deines Kontos ist noch nicht möglich, wir arbeiten daran. Du "
+"kannst aber bereits deinen Namen und deine E-Mail-Adresse ändern."
 
 #: src/workers_control/flask/forms.py
 #: src/workers_control/flask/templates/company/consumption_details.html
@@ -832,6 +846,7 @@ msgstr "Plan bearbeiten"
 #: src/workers_control/flask/templates/auth/signup_company.html
 #: src/workers_control/flask/templates/auth/signup_member.html
 #: src/workers_control/flask/templates/macros/company_summary.html
+#: src/workers_control/flask/templates/user/query_companies.html
 msgid "Email"
 msgstr "E-Mail"
 
@@ -948,6 +963,10 @@ msgstr ""
 #: src/workers_control/flask/templates/auth/login_member.html
 msgid "Forgot password?"
 msgstr "Passwort vergessen?"
+
+#: src/workers_control/flask/forms.py
+msgid "Form"
+msgstr "Formular"
 
 #: src/workers_control/flask/templates/accountant/dashboard.html
 msgid "Frequent actions"
@@ -1100,11 +1119,11 @@ msgstr ""
 msgid "Inactive"
 msgstr "Inaktiv"
 
-#: src/workers_control/flask/forms.py
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Include basic services"
 msgstr "Basis-Dienstleistungen einbeziehen"
 
-#: src/workers_control/flask/forms.py
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Include expired plans"
 msgstr "Abgelaufene Pläne einbeziehen"
 
@@ -1379,6 +1398,7 @@ msgstr "Meine Produktweitergaben (Verkäufe)"
 #: src/workers_control/flask/templates/member/create_basic_service.html
 #: src/workers_control/flask/templates/user/collab_summary.html
 #: src/workers_control/flask/templates/user/list_all_collaborations.html
+#: src/workers_control/flask/templates/user/query_companies.html
 msgid "Name"
 msgstr "Name"
 
@@ -1407,7 +1427,7 @@ msgstr "Neuer Name"
 msgid "New name:"
 msgstr "Neuer Name:"
 
-#: src/workers_control/flask/forms.py
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Newest"
 msgstr "Neuest"
 
@@ -1465,7 +1485,7 @@ msgstr "Anzahl der Stunden der zu konsumierenden Dienstleistung."
 msgid "Number of plans"
 msgstr "Anzahl Pläne"
 
-#: src/workers_control/flask/forms.py
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Offer ID"
 msgstr "Angebots-ID"
 
@@ -1474,9 +1494,9 @@ msgstr "Angebots-ID"
 msgid "Offer description"
 msgstr "Angebotsbeschreibung"
 
-#: src/workers_control/flask/forms.py
 #: src/workers_control/flask/templates/company/my_consumptions.html
 #: src/workers_control/flask/templates/member/consumptions.html
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Offer name"
 msgstr "Angebotsname"
 
@@ -1838,7 +1858,7 @@ msgstr "Richtige E-Mail-Adresse erforderlich"
 msgid "Provider"
 msgstr "Anbieter*in"
 
-#: src/workers_control/flask/forms.py
+#: src/workers_control/flask/templates/user/query_offers.html
 msgid "Provider name"
 msgstr "Anbietername"
 
@@ -1895,6 +1915,7 @@ msgid "Register hours worked"
 msgstr "Registriere gearbeitete Stunden"
 
 #: src/workers_control/flask/templates/macros/company_summary.html
+#: src/workers_control/flask/templates/user/query_companies.html
 msgid "Registered since"
 msgstr "Angemeldet seit"
 
@@ -2078,19 +2099,10 @@ msgstr "Suche nach Angebots-ID oder Angebotsname"
 msgid "Search companies"
 msgstr "Betriebe suchen"
 
-#: src/workers_control/flask/forms.py
-msgid "Search for company"
-msgstr "Betrieb suchen"
-
-#: src/workers_control/flask/forms.py
 #: src/workers_control/flask/templates/company/dashboard.html
 #: src/workers_control/flask/templates/member/dashboard.html
 msgid "Search offers"
 msgstr "Angebote suchen"
-
-#: src/workers_control/flask/forms.py
-msgid "Search term"
-msgstr "Suchbegriff"
 
 #: src/workers_control/flask/templates/company/register_productive_consumption.html
 msgid "Select"
@@ -2288,6 +2300,15 @@ msgstr ""
 "Die eingegebene E-Mail-Adresse ist nicht die, an die die Einladung gesendet"
 " wurde"
 
+#: src/workers_control/flask/forms.py
+#: src/workers_control/web/www/controllers/register_private_consumption_form_validator.py
+#: src/workers_control/web/www/controllers/register_private_consumption_of_basic_service_form_validator.py
+#: src/workers_control/web/www/controllers/register_productive_consumption_controller.py
+#: src/workers_control/web/www/controllers/register_productive_consumption_of_basic_service_form_validator.py
+#: src/workers_control/web/www/presenters/register_hours_worked_presenter.py
+msgid "The form could not be processed. Please submit it again."
+msgstr "Das Formular konnte nicht verarbeitet werden. Bitte sende es erneut ab."
+
 #: src/workers_control/flask/templates/user/show_payout_factor_details.html
 msgid ""
 "The larger it is, the more product exists in the productive sector. The "
@@ -2299,6 +2320,10 @@ msgstr ""
 #: src/workers_control/web/www/presenters/change_user_name_presenter.py
 msgid "The new name is invalid."
 msgstr "Der neue Name ist ungültig."
+
+#: src/workers_control/web/www/presenters/register_hours_worked_presenter.py
+msgid "The number of hours must be greater than zero."
+msgstr "Die Anzahl der Stunden muss größer als Null sein."
 
 #: src/workers_control/web/www/presenters/change_user_name_presenter.py
 #: src/workers_control/web/www/presenters/request_email_address_change_presenter.py
@@ -2465,6 +2490,18 @@ msgstr ""
 "Dieses Feld zeigt die Anzahl der benötigten Arbeitsstunden pro "
 "hergestellter Einheit."
 
+#: src/workers_control/web/www/presenters/register_hours_worked_presenter.py
+#: src/workers_control/web/www/presenters/register_private_consumption_of_basic_service_presenter.py
+#: src/workers_control/web/www/presenters/register_private_consumption_presenter.py
+#: src/workers_control/web/www/presenters/register_productive_consumption_of_basic_service_presenter.py
+#: src/workers_control/web/www/presenters/register_productive_consumption_presenter.py
+msgid ""
+"This form was submitted more than once. Only the first submission was "
+"registered."
+msgstr ""
+"Dieses Formular wurde mehrfach abgesendet. Nur die erste Übermittlung wurde"
+" registriert."
+
 #: src/workers_control/web/www/controllers/register_private_consumption_of_basic_service_form_validator.py
 #: src/workers_control/web/www/controllers/register_productive_consumption_of_basic_service_form_validator.py
 msgid "This is not a valid number."
@@ -2576,6 +2613,7 @@ msgid "User Account Data"
 msgstr "Nutzerkontodaten"
 
 #: src/workers_control/flask/templates/macros/navigation.html
+#: src/workers_control/web/www/presenters/delete_account_presenter.py
 msgid "User account"
 msgstr "Konto"
 
@@ -3797,4 +3835,10 @@ msgstr ""
 
 #~ msgid "Expired plan %(plan_id)s is no longer shown to you."
 #~ msgstr "Abgelaufener Plan %(plan_id)s wird dir nicht mehr angezeigt."
+
+#~ msgid "Search for company"
+#~ msgstr "Betrieb suchen"
+
+#~ msgid "Search term"
+#~ msgstr "Suchbegriff"
 

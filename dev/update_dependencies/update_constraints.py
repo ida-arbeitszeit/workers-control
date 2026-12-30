@@ -81,16 +81,17 @@ class PythonPackage:
 class PythonEnvironment:
     subprocess_runner: SubprocessRunner
 
+    LIST_PACKAGES_SCRIPT = """
+import json
+from importlib.metadata import distributions
+
+print(json.dumps([{"name": d.name, "version": d.version} for d in distributions()]))
+"""
+
     def get_installed_packages(self) -> Iterator[PythonPackage]:
         process_info = self.subprocess_runner.run_command(
             Subprocess(
-                [
-                    "pip",
-                    "list",
-                    "--exclude-editable",
-                    "--format",
-                    "json",
-                ],
+                ["python", "-c", self.LIST_PACKAGES_SCRIPT],
                 capture_output=True,
                 check=True,
             )

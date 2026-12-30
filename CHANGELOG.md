@@ -7,25 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
 ### Added
 
-- A "Delete account" button on the user account page. It leads to a page explaining that deleting accounts is not possible yet, but that name and email address can already be changed.
+- A "Delete account" button on the user account page. It leads to a page explaining that deleting accounts is not possible yet, but that name and email address can already be changed. (#1610)
 
 ### Changed
 
-- The "All companies" page shows since when each company is registered instead of its email address.
-- The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages.
+- The "All companies" page shows since when each company is registered instead of its email address. (#1612)
+- The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages. (#1608)
+- The app now uses version 3 of the PostgreSQL driver. If you host the app with PostgreSQL, install the Python package `psycopg` instead of `psycopg2`, and write `postgresql+psycopg://` instead of `postgresql://` in `SQLALCHEMY_DATABASE_URI`.
+- When a worker is removed from a company, the worker and the company now each receive their own email. Before, both were recipients of the same email and could see each other's address. Includes a database migration. (#1615)
+- If you use your own `MAIL_SENDER_PLUGIN`, its `send_message` method now receives a single email address as `recipient` instead of a list. (#1615)
+- Update dependencies.
 
 ### Fixed
 
-- On the offers page, the second and later pages no longer leave out basic services when no search was submitted. Before, these pages could be empty.
-- Clicking "Register" twice on a consumption form no longer registers the consumption twice.
-- Clicking "Register" twice when registering hours worked no longer registers the hours twice.
+- On the offers page, the second and later pages no longer leave out basic services when no search was submitted. Before, these pages could be empty. (#1611)
+- Clicking "Register" twice on a consumption form no longer registers the consumption twice. (#1618)
+- Clicking "Register" twice when registering hours worked no longer registers the hours twice. (#1621)
 
 ### Security
 
-- Links from other websites can no longer sign users out. Opening a login or signup page, or a page meant for another kind of account, no longer ends the current session. Only the "Sign out" button signs users out.
-- Opening a company's confirmation link no longer logs that company in.
+- Links from other websites can no longer sign users out. Opening a login or signup page, or a page meant for another kind of account, no longer ends the current session. Only the "Sign out" button signs users out. (#1614)
+- Opening a company's confirmation link no longer logs that company in. (#1622)
 
 ## [0.3.0] - 2026-11-28
 

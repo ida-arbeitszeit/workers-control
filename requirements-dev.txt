@@ -6,7 +6,7 @@ isort
 mypy
 packaging
 parameterized
-psycopg2
+psycopg
 pytest
 sphinx
 sphinx-rtd-theme

@@ -40,6 +40,29 @@ class RegisteredHoursWorkedResultTests(DatabaseTestCase):
         assert (record := self.database_gateway.get_registered_hours_worked().first())
         assert record.company == company
 
+    def test_that_record_is_created_with_the_given_id(self) -> None:
+        worker = self.member_generator.create_member()
+        company = self.company_generator.create_company(workers=[worker])
+        expected_id = uuid4()
+        self.register_hours_worked(
+            company=company, worker=worker, registered_hours_worked_id=expected_id
+        )
+        assert (record := self.database_gateway.get_registered_hours_worked().first())
+        assert record.id == expected_id
+
+    def test_that_filtering_by_id_yields_only_the_record_with_that_id(self) -> None:
+        worker = self.member_generator.create_member()
+        company = self.company_generator.create_company(workers=[worker])
+        expected_id = uuid4()
+        self.register_hours_worked(
+            company=company, worker=worker, registered_hours_worked_id=expected_id
+        )
+        self.register_hours_worked(company=company, worker=worker)
+        records = list(
+            self.database_gateway.get_registered_hours_worked().with_id(expected_id)
+        )
+        assert [record.id for record in records] == [expected_id]
+
     def test_that_record_has_consistent_uuid(
         self,
     ) -> None:
@@ -228,10 +251,15 @@ class RegisteredHoursWorkedResultTests(DatabaseTestCase):
         self.assertAlmostEqual(result[1].value, expected_value)
 
     def register_hours_worked(
-        self, company: UUID, worker: UUID, hours: Decimal = Decimal(1)
+        self,
+        company: UUID,
+        worker: UUID,
+        hours: Decimal = Decimal(1),
+        registered_hours_worked_id: UUID | None = None,
     ) -> None:
         self.registered_hours_worked_generator.register_hours_worked(
             company=company,
             worker=worker,
             hours=hours,
+            registered_hours_worked_id=registered_hours_worked_id,
         )

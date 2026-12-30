@@ -1,6 +1,8 @@
 from decimal import Decimal
 from uuid import uuid4
 
+from parameterized import parameterized
+
 from tests.base_test_case import BaseTestCase
 from tests.web.www.request import FakeRequest
 from workers_control.core.interactors.register_hours_worked import (
@@ -107,6 +109,7 @@ class RegisterHoursWorkedControllerTests(BaseTestCase):
         request = FakeRequest()
         request.set_form("member_id", str(uuid4()))
         request.set_form("amount", "10")
+        request.set_form("registered_hours_worked_id", str(uuid4()))
         self.session.login_company(uuid4())
         controller_response = self.controller.create_interactor_request(request)
         self.assertIsInstance(controller_response, RegisterHoursWorkedRequest)
@@ -118,6 +121,7 @@ class RegisterHoursWorkedControllerTests(BaseTestCase):
         member_id = uuid4()
         request.set_form("member_id", str(member_id))
         request.set_form("amount", "10")
+        request.set_form("registered_hours_worked_id", str(uuid4()))
         user_id = uuid4()
         self.session.login_company(user_id)
         controller_response = self.controller.create_interactor_request(request)
@@ -133,7 +137,40 @@ class RegisterHoursWorkedControllerTests(BaseTestCase):
         member_id = uuid4()
         request.set_form("member_id", " " + str(member_id) + " ")
         request.set_form("amount", "10")
+        request.set_form("registered_hours_worked_id", str(uuid4()))
         self.session.login_company(uuid4())
         controller_response = self.controller.create_interactor_request(request)
         assert isinstance(controller_response, RegisterHoursWorkedRequest)
         self.assertEqual(controller_response.worker_id, member_id)
+
+    def test_registered_hours_worked_id_is_passed_on(self) -> None:
+        request = FakeRequest()
+        expected_id = uuid4()
+        request.set_form("member_id", str(uuid4()))
+        request.set_form("amount", "10")
+        request.set_form("registered_hours_worked_id", str(expected_id))
+        self.session.login_company(uuid4())
+        controller_response = self.controller.create_interactor_request(request)
+        assert isinstance(controller_response, RegisterHoursWorkedRequest)
+        self.assertEqual(controller_response.registered_hours_worked_id, expected_id)
+
+    @parameterized.expand(
+        [
+            ("",),
+            ("not-a-uuid",),
+        ]
+    )
+    def test_when_registered_hours_worked_id_is_invalid_then_we_get_the_adequate_controller_rejection(
+        self, registered_hours_worked_id: str
+    ) -> None:
+        request = FakeRequest()
+        request.set_form("member_id", str(uuid4()))
+        request.set_form("amount", "10")
+        request.set_form("registered_hours_worked_id", registered_hours_worked_id)
+        self.session.login_company(uuid4())
+        controller_response = self.controller.create_interactor_request(request)
+        assert isinstance(controller_response, ControllerRejection)
+        self.assertEqual(
+            controller_response.reason,
+            ControllerRejection.RejectionReason.invalid_form_id,
+        )

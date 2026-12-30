@@ -2026,6 +2026,11 @@ class EmailAddressUpdate:
 
 
 class RegisteredHoursWorkedResult(SqlQueryResult[records.RegisteredHoursWorked]):
+    def with_id(self, id_: UUID) -> Self:
+        return self._with_modified_query(
+            lambda query: query.filter(models.RegisteredHoursWorked.id == id_)
+        )
+
     def at_company(self, company: UUID) -> Self:
         return self._with_modified_query(
             lambda query: query.filter(models.RegisteredHoursWorked.company == company)
@@ -3257,6 +3262,7 @@ class DatabaseGatewayImpl:
 
     def create_registered_hours_worked(
         self,
+        id: UUID,
         company: UUID,
         member: UUID,
         transfer_of_work_certificates: UUID,
@@ -3264,6 +3270,7 @@ class DatabaseGatewayImpl:
         registered_on: datetime,
     ) -> records.RegisteredHoursWorked:
         db_record = models.RegisteredHoursWorked(
+            id=id,
             company=company,
             worker=member,
             transfer_of_work_certificates=transfer_of_work_certificates,

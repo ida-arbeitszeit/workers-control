@@ -1,4 +1,10 @@
+from uuid import UUID, uuid4
+
+from workers_control.db.repositories import RegisteredHoursWorkedResult
+
 from .base_test_case import ViewTestCase
+from .concurrency import first_lookup_by_id_finds_nothing
+from .hidden_inputs import find_hidden_input_values
 
 
 class AuthenticatedCompanyTests(ViewTestCase):
@@ -20,7 +26,11 @@ class AuthenticatedCompanyTests(ViewTestCase):
         self.worker_affiliation_generator.add_workers_to_company(self.company, [worker])
         response = self.client.post(
             self.url,
-            data=dict(member_id=str(worker), amount="10"),
+            data=dict(
+                registered_hours_worked_id=str(uuid4()),
+                member_id=str(worker),
+                amount="10",
+            ),
         )
         self.assertEqual(response.status_code, 302)
 
@@ -30,7 +40,11 @@ class AuthenticatedCompanyTests(ViewTestCase):
         worker = self.member_generator.create_member()
         response = self.client.post(
             self.url,
-            data=dict(member_id=str(worker), amount="10"),
+            data=dict(
+                registered_hours_worked_id=str(uuid4()),
+                member_id=str(worker),
+                amount="10",
+            ),
         )
         self.assertEqual(response.status_code, 404)
 
@@ -41,6 +55,38 @@ class AuthenticatedCompanyTests(ViewTestCase):
         self.worker_affiliation_generator.add_workers_to_company(self.company, [worker])
         response = self.client.post(
             self.url,
-            data=dict(member_id=str(worker), amount="-10"),
+            data=dict(
+                registered_hours_worked_id=str(uuid4()),
+                member_id=str(worker),
+                amount="-10",
+            ),
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_each_get_renders_a_new_registered_hours_worked_id(self) -> None:
+        worker = self.member_generator.create_member()
+        self.worker_affiliation_generator.add_workers_to_company(self.company, [worker])
+        first = find_hidden_input_values(
+            self.client.get(self.url).text, "registered_hours_worked_id"
+        )
+        second = find_hidden_input_values(
+            self.client.get(self.url).text, "registered_hours_worked_id"
+        )
+        assert len(first) == len(second) == 1
+        assert UUID(first[0]) != UUID(second[0])
+
+    def test_that_concurrent_submission_of_same_form_is_redirected_and_registers_nothing(
+        self,
+    ) -> None:
+        worker = self.member_generator.create_member()
+        self.worker_affiliation_generator.add_workers_to_company(self.company, [worker])
+        data = dict(
+            registered_hours_worked_id=str(uuid4()),
+            member_id=str(worker),
+            amount="8",
+        )
+        self.client.post(self.url, data=data)
+        with first_lookup_by_id_finds_nothing(RegisteredHoursWorkedResult):
+            response = self.client.post(self.url, data=data)
+        self.assertEqual(response.status_code, 302)
+        assert len(self.database_gateway.get_registered_hours_worked()) == 1

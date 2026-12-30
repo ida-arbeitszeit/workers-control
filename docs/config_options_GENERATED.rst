@@ -90,7 +90,9 @@
 
    The address of the database used for persistence. The application has been tested with PostgreSQL and SQLite databases.
 
-   Example: ``SQLALCHEMY_DATABASE_URI = "postgresql:///my_data"``
+   For PostgreSQL, install the Python package ``psycopg`` and name it as the driver in the address, as in the example.
+
+   Example: ``SQLALCHEMY_DATABASE_URI = "postgresql+psycopg:///my_data"``
 
    Default: ``"sqlite:////tmp/workers_control.db"``
 

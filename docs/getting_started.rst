@@ -37,6 +37,8 @@ the development server. No manual setup is necessary.
 You may use your own databases by setting the environment variables 
 ``WOCO_DEV_DB`` and/or ``WOCO_TEST_DB`` to point to 
 databases of your choice. See :ref:`environment-variables` for details.
+For PostgreSQL, name the driver in the address, e.g.
+``postgresql+psycopg://user:password@localhost:5432/my_database``.
 
 
 Virtual Environment via Nix

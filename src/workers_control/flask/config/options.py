@@ -125,10 +125,11 @@ CONFIG_OPTIONS = [
         name="SQLALCHEMY_DATABASE_URI",
         converts_to_types=(str,),
         description_paragraphs=[
-            "The address of the database used for persistence. The application has been tested with PostgreSQL and SQLite databases."
+            "The address of the database used for persistence. The application has been tested with PostgreSQL and SQLite databases.",
+            "For PostgreSQL, install the Python package ``psycopg`` and name it as the driver in the address, as in the example.",
         ],
         default='"sqlite:////tmp/workers_control.db"',
-        example='SQLALCHEMY_DATABASE_URI = "postgresql:///my_data"',
+        example='SQLALCHEMY_DATABASE_URI = "postgresql+psycopg:///my_data"',
     ),
     ConfigOption(
         name="ALLOWED_OVERDRAW_MEMBER",

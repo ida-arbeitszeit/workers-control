@@ -6,7 +6,7 @@
   alembic,
   babel,
   click,
-  psycopg2,
+  psycopg,
   flask,
   itsdangerous,
   jinja2,
@@ -38,7 +38,7 @@ buildPythonPackage {
     alembic
     pytest
     postgresql
-    psycopg2
+    psycopg
     parameterized
   ];
   buildInputs = [
@@ -80,7 +80,7 @@ buildPythonPackage {
     trap "kill $POSTGRES_PID" EXIT
     until createdb -h $POSTGRES_DIR; do echo "Retry createdb"; done
 
-    WOCO_TEST_DB="postgresql:///?host=$POSTGRES_DIR" pytest -x
+    WOCO_TEST_DB="postgresql+psycopg:///?host=$POSTGRES_DIR" pytest -x
 
     runHook postCheck
   '';

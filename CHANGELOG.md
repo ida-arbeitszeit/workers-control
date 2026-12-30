@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The "All companies" page shows since when each company is registered instead of its email address.
 - The app is now tested with the packages of NixOS 26.11 instead of NixOS 26.05. It raises the required minimum versions of several packages.
+- The app now uses version 3 of the PostgreSQL driver. If you host the app with PostgreSQL, install the Python package `psycopg` instead of `psycopg2`, and write `postgresql+psycopg://` instead of `postgresql://` in `SQLALCHEMY_DATABASE_URI`.
 
 ### Fixed
 

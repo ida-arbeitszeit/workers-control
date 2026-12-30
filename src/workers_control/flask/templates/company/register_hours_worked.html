@@ -15,6 +15,7 @@
             </h1>
             {% if workers_list is defined and workers_list|length %}
             <form method="post">
+                <input type="hidden" name="registered_hours_worked_id" value="{{ registered_hours_worked_id }}">
                 <div class="field">
                     <div class="control">
                         <input class="input" type="number" step="0.01" placeholder="{{ gettext('Amount') }}"

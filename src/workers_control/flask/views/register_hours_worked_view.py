@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import uuid4
 
 from flask import Response as FlaskResponse
 from flask import redirect, render_template
@@ -7,7 +8,7 @@ from workers_control.core.interactors import list_workers
 from workers_control.core.interactors.register_hours_worked import (
     RegisterHoursWorkedInteractor,
 )
-from workers_control.db import commit_changes
+from workers_control.db import commit_changes, retry_once_on_integrity_error
 from workers_control.flask.flask_request import FlaskRequest
 from workers_control.flask.flask_session import FlaskSession
 from workers_control.flask.types import Response
@@ -31,6 +32,7 @@ class RegisterHoursWorkedView:
     def GET(self) -> Response:
         return self.create_response(status=200)
 
+    @retry_once_on_integrity_error
     @commit_changes
     def POST(self) -> Response:
         controller_response = self.controller.create_interactor_request(FlaskRequest())
@@ -56,6 +58,7 @@ class RegisterHoursWorkedView:
             render_template(
                 "company/register_hours_worked.html",
                 workers_list=workers_list.workers,
+                registered_hours_worked_id=str(uuid4()),
                 navbar_items=self.presenter.create_navbar_items(),
             ),
             status=status,

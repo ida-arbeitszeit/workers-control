@@ -536,6 +536,8 @@ class LanguageRepository(Protocol):
 
 
 class RegisteredHoursWorkedResult(QueryResult[records.RegisteredHoursWorked], Protocol):
+    def with_id(self, id_: UUID) -> Self: ...
+
     def at_company(self, company: UUID) -> Self: ...
 
     def ordered_by_registration_time(self, *, is_ascending: bool = ...) -> Self: ...
@@ -782,6 +784,7 @@ class DatabaseGateway(Protocol):
 
     def create_registered_hours_worked(
         self,
+        id: UUID,
         company: UUID,
         member: UUID,
         transfer_of_work_certificates: UUID,

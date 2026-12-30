@@ -15,6 +15,7 @@ class RegisterHoursWorkedRequest:
     company_id: UUID
     worker_id: UUID
     hours_worked: Decimal
+    registered_hours_worked_id: UUID
 
 
 @dataclass
@@ -22,6 +23,7 @@ class RegisterHoursWorkedResponse:
     class RejectionReason(Enum):
         worker_not_at_company = auto()
         hours_worked_must_be_positive = auto()
+        already_registered = auto()
 
     rejection_reason: RejectionReason | None
     registered_hours_worked_id: UUID | None
@@ -41,6 +43,15 @@ class RegisterHoursWorkedInteractor:
     def execute(
         self, interactor_request: RegisterHoursWorkedRequest
     ) -> RegisterHoursWorkedResponse:
+        if (
+            self.database_gateway.get_registered_hours_worked()
+            .with_id(interactor_request.registered_hours_worked_id)
+            .first()
+        ):
+            return RegisterHoursWorkedResponse(
+                rejection_reason=RegisterHoursWorkedResponse.RejectionReason.already_registered,
+                registered_hours_worked_id=None,
+            )
         if interactor_request.hours_worked <= Decimal(0):
             return RegisterHoursWorkedResponse(
                 rejection_reason=RegisterHoursWorkedResponse.RejectionReason.hours_worked_must_be_positive,
@@ -82,6 +93,7 @@ class RegisterHoursWorkedInteractor:
             type=TransferType.taxes,
         )
         registered_hours_worked = self.database_gateway.create_registered_hours_worked(
+            id=interactor_request.registered_hours_worked_id,
             company=company.id,
             member=worker.id,
             transfer_of_work_certificates=transfer_of_work_certificates.id,

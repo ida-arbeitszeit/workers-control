@@ -761,12 +761,17 @@ class RegisteredHoursWorkedGenerator:
     interactor: RegisterHoursWorkedInteractor
 
     def register_hours_worked(
-        self, company: UUID, worker: UUID, hours: Decimal
+        self,
+        company: UUID,
+        worker: UUID,
+        hours: Decimal,
+        registered_hours_worked_id: UUID | None = None,
     ) -> None:
         request = RegisterHoursWorkedRequest(
             company_id=company,
             worker_id=worker,
             hours_worked=hours,
+            registered_hours_worked_id=registered_hours_worked_id or uuid4(),
         )
         response = self.interactor.execute(request)
         assert not response.is_rejected

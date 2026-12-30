@@ -1594,6 +1594,9 @@ class EmailAddressUpdate:
 
 
 class RegisteredHoursWorkedResult(QueryResultImpl[records.RegisteredHoursWorked]):
+    def with_id(self, id_: UUID) -> Self:
+        return self._filter_elements(lambda record: record.id == id_)
+
     def at_company(self, company: UUID) -> Self:
         return self._filter_elements(lambda record: record.company == company)
 
@@ -2542,6 +2545,7 @@ class MockDatabase:
 
     def create_registered_hours_worked(
         self,
+        id: UUID,
         company: UUID,
         member: UUID,
         transfer_of_work_certificates: UUID,
@@ -2549,7 +2553,7 @@ class MockDatabase:
         registered_on: datetime,
     ) -> records.RegisteredHoursWorked:
         record = records.RegisteredHoursWorked(
-            id=uuid4(),
+            id=id,
             company=company,
             member=member,
             transfer_of_work_certificates=transfer_of_work_certificates,

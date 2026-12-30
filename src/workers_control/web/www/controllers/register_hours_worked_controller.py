@@ -16,6 +16,7 @@ class ControllerRejection:
     class RejectionReason(Enum):
         invalid_input = auto()
         negative_amount = auto()
+        invalid_form_id = auto()
 
     reason: RejectionReason
 
@@ -51,7 +52,18 @@ class RegisterHoursWorkedController:
                 reason=ControllerRejection.RejectionReason.negative_amount
             )
 
-        interactor_request = RegisterHoursWorkedRequest(
-            company_uuid, worker_uuid, amount
+        try:
+            registered_hours_worked_id = UUID(
+                request.get_form("registered_hours_worked_id") or ""
+            )
+        except ValueError:
+            return ControllerRejection(
+                reason=ControllerRejection.RejectionReason.invalid_form_id
+            )
+
+        return RegisterHoursWorkedRequest(
+            company_id=company_uuid,
+            worker_id=worker_uuid,
+            hours_worked=amount,
+            registered_hours_worked_id=registered_hours_worked_id,
         )
-        return interactor_request

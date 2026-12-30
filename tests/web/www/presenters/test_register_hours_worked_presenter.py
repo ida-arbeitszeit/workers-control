@@ -20,12 +20,26 @@ REJECTED_INTERACTOR_RESPONSE = RegisterHoursWorkedResponse(
     registered_hours_worked_id=None,
 )
 
+HOURS_NOT_POSITIVE_INTERACTOR_RESPONSE = RegisterHoursWorkedResponse(
+    rejection_reason=RegisterHoursWorkedResponse.RejectionReason.hours_worked_must_be_positive,
+    registered_hours_worked_id=None,
+)
+
+ALREADY_REGISTERED_INTERACTOR_RESPONSE = RegisterHoursWorkedResponse(
+    rejection_reason=RegisterHoursWorkedResponse.RejectionReason.already_registered,
+    registered_hours_worked_id=None,
+)
+
 REJECTED_CONTROLLER_RES_INVALID_INPUT = ControllerRejection(
     reason=ControllerRejection.RejectionReason.invalid_input
 )
 
 REJECTED_CONTROLLER_RES_NEGATIVE_AMOUNT = ControllerRejection(
     reason=ControllerRejection.RejectionReason.negative_amount
+)
+
+REJECTED_CONTROLLER_RES_INVALID_FORM_ID = ControllerRejection(
+    reason=ControllerRejection.RejectionReason.invalid_form_id
 )
 
 
@@ -85,6 +99,50 @@ class PresentInteractorResponseTests(BaseTestCase):
             in self.notifier.infos
         )
 
+    def test_that_a_warning_is_shown_if_hours_are_not_positive(self) -> None:
+        self.presenter.present_interactor_response(
+            HOURS_NOT_POSITIVE_INTERACTOR_RESPONSE
+        )
+        self.assertEqual(
+            self.notifier.warnings,
+            [self.translator.gettext("The number of hours must be greater than zero.")],
+        )
+        self.assertFalse(self.notifier.infos)
+
+    def test_presenter_returns_status_400_without_redirect_if_hours_are_not_positive(
+        self,
+    ) -> None:
+        view_model = self.presenter.present_interactor_response(
+            HOURS_NOT_POSITIVE_INTERACTOR_RESPONSE
+        )
+        self.assertEqual(view_model.status_code, 400)
+        self.assertIsNone(view_model.redirect_url)
+
+    def test_that_only_an_info_is_shown_if_hours_were_already_registered(self) -> None:
+        self.presenter.present_interactor_response(
+            ALREADY_REGISTERED_INTERACTOR_RESPONSE
+        )
+        self.assertEqual(
+            self.notifier.infos,
+            [
+                self.translator.gettext(
+                    "This form was submitted more than once. Only the first submission was registered."
+                )
+            ],
+        )
+        self.assertFalse(self.notifier.warnings)
+
+    def test_presenter_redirects_to_registered_hours_worked_view_if_hours_were_already_registered(
+        self,
+    ) -> None:
+        view_model = self.presenter.present_interactor_response(
+            ALREADY_REGISTERED_INTERACTOR_RESPONSE
+        )
+        self.assertEqual(view_model.status_code, 302)
+        self.assertEqual(
+            view_model.redirect_url, self.url_index.get_registered_hours_worked_url()
+        )
+
 
 class PresentControllerResponseTests(BaseTestCase):
     def setUp(self) -> None:
@@ -111,6 +169,20 @@ class PresentControllerResponseTests(BaseTestCase):
         self.assertFalse(self.notifier.infos)
         self.assertIn(
             self.translator.gettext("A negative amount is not allowed."),
+            self.notifier.warnings,
+        )
+
+    def test_presenter_renders_correct_warning_if_controller_rejects_invalid_form_id(
+        self,
+    ) -> None:
+        self.presenter.present_controller_warnings(
+            REJECTED_CONTROLLER_RES_INVALID_FORM_ID
+        )
+        self.assertFalse(self.notifier.infos)
+        self.assertIn(
+            self.translator.gettext(
+                "The form could not be processed. Please submit it again."
+            ),
             self.notifier.warnings,
         )
 
